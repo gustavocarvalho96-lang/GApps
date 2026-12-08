@@ -27,16 +27,23 @@ try {
   });
   const area = page.locator('textarea');
   const reset = async (value = '# AP : \n# MUC : ') => { await area.evaluate((el, text) => { el.value = text; el.focus(); el.setSelectionRange(text.length, text.length); }, value); };
+  for (const [section, fragment] of [['AP', 'lipid'], ['MUC', 'art'], ['Alergia', 'pirona']]) {
+    const prefix = '# ' + section + ' : ';
+    await reset(prefix);
+    await area.pressSequentially(fragment);
+    assert.equal(await area.inputValue(), prefix + fragment);
+    assert.equal(await page.locator('[class*="inline-"][class$="-panel"]:not(.hidden) .allergy-chip').count(), 0);
+  }
   await reset('# AP : '); await area.pressSequentially('di');
   assert.equal(await area.inputValue(), '# AP : di');
   assert.ok(await page.locator('.inline-ap-panel:not(.hidden) .allergy-chip').count() > 1);
-  await area.pressSequentially('sl'); assert.equal(await area.inputValue(), '# AP : Dislipidemia | ');
+  await area.pressSequentially('s'); assert.equal(await area.inputValue(), '# AP : Dislipidemia | ');
   await reset('# AP : '); await area.pressSequentially('av'); assert.equal(await area.inputValue(), '# AP : AVC prévio | ');
   await reset(); await area.pressSequentially('met'); assert.match(await area.inputValue(), /MUC : met$/);
   await area.pressSequentially('f'); assert.match(await area.inputValue(), /MUC : Metformina \| $/);
-  await reset(); await area.pressSequentially('los'); assert.match(await area.inputValue(), /MUC : Losartana \| $/);
+  await reset(); await area.pressSequentially('lo'); assert.match(await area.inputValue(), /MUC : Losartana \| $/);
   assert.equal(await page.evaluate(() => state.editableText === document.querySelector('textarea').value && saves > 0), true);
-  await reset('# AP : HAS | \n# MUC : Losartana | '); await area.pressSequentially('los'); assert.equal(await area.inputValue(), '# AP : HAS | \n# MUC : Losartana | ');
+  await reset('# AP : HAS | \n# MUC : Losartana | '); await area.pressSequentially('lo'); assert.equal(await area.inputValue(), '# AP : HAS | \n# MUC : Losartana | ');
   await reset('# MUC : metfo'); await area.press('Backspace'); assert.equal(await area.inputValue(), '# MUC : metf');
   await reset('# MUC : Losartana'); await area.press('ArrowLeft'); await area.press('ArrowLeft'); await area.press('x'); assert.equal(await area.inputValue(), '# MUC : Losartaxna');
   await reset('# MUC : '); await area.pressSequentially('zzzz'); assert.equal(await area.inputValue(), '# MUC : zzzz');
@@ -49,7 +56,7 @@ try {
   assert.deepEqual(await page.evaluate(() => savedAllergies), ['Dipirona']);
   await reset('# AP : HAS\n# Alergia : Dipirona | \n# MUC : Losartana');
   await area.evaluate(el => { const pos = el.value.indexOf(' | ') + 3; el.setSelectionRange(pos, pos); });
-  await area.pressSequentially('amox'); assert.equal(await area.inputValue(), '# AP : HAS\n# Alergia : Dipirona | Amoxicilina | \n# MUC : Losartana');
+  await area.pressSequentially('am'); assert.equal(await area.inputValue(), '# AP : HAS\n# Alergia : Dipirona | Amoxicilina | \n# MUC : Losartana');
   await reset('# Alergia : Dipirona | '); await area.pressSequentially('dip'); assert.equal(await area.inputValue(), '# Alergia : Dipirona | ');
   await reset('# Alergia : Nega alergias medicamentosas | '); await area.pressSequentially('dip'); assert.equal(await area.inputValue(), '# Alergia : Dipirona | ');
   await reset('# Alergia : dipir'); await area.press('Backspace'); assert.equal(await area.inputValue(), '# Alergia : dipi');

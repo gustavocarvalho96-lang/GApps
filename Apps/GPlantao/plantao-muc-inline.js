@@ -11,11 +11,11 @@ var MUC_OPTIONS = [
   "Budesonida", "Formoterol", "Tiotrópio", "Alopurinol"
 ].map(function (medicine) {
   var aliases = {
-    "AAS": "ácido acetilsalicílico aspirina",
-    "Anlodipino": "amlodipina amlodipino",
-    "Ácido valproico": "valproato"
+    "AAS": ["ácido acetilsalicílico", "aspirina"],
+    "Anlodipino": ["amlodipina", "amlodipino"],
+    "Ácido valproico": ["valproato"]
   };
-  return { label: medicine, text: medicine, search: aliases[medicine] || "" };
+  return { label: medicine, text: medicine, search: aliases[medicine] };
 });
 
 function mountInlineMuc(area) {

@@ -1,23 +1,23 @@
 var AP_OPTIONS = [
-  { label: "HAS", text: "HAS", search: "hipertensão arterial" },
-  { label: "DM2", text: "DM2", search: "diabetes mellitus tipo 2" },
-  { label: "DM1", text: "DM1", search: "diabetes mellitus tipo 1" },
+  { label: "HAS", text: "HAS", search: ["hipertensão arterial"] },
+  { label: "DM2", text: "DM2", search: ["diabetes mellitus tipo 2"] },
+  { label: "DM1", text: "DM1", search: ["diabetes mellitus tipo 1"] },
   { label: "Dislipidemia", text: "Dislipidemia" },
   { label: "Obesidade", text: "Obesidade" },
   { label: "Asma", text: "Asma" },
-  { label: "DPOC", text: "DPOC", search: "doença pulmonar obstrutiva crônica" },
-  { label: "Insuficiência cardíaca", text: "Insuficiência cardíaca", search: "IC" },
-  { label: "Doença coronariana", text: "Doença arterial coronariana", search: "DAC infarto IAM" },
-  { label: "Fibrilação atrial", text: "Fibrilação atrial", search: "FA" },
-  { label: "AVC prévio", text: "AVC prévio", search: "acidente vascular cerebral" },
-  { label: "Doença renal crônica", text: "Doença renal crônica", search: "DRC" },
+  { label: "DPOC", text: "DPOC", search: ["doença pulmonar obstrutiva crônica"] },
+  { label: "Insuficiência cardíaca", text: "Insuficiência cardíaca", search: ["IC"] },
+  { label: "Doença coronariana", text: "Doença arterial coronariana", search: ["DAC", "infarto", "IAM"] },
+  { label: "Fibrilação atrial", text: "Fibrilação atrial", search: ["FA"] },
+  { label: "AVC prévio", text: "AVC prévio", search: ["acidente vascular cerebral"] },
+  { label: "Doença renal crônica", text: "Doença renal crônica", search: ["DRC"] },
   { label: "Hipotireoidismo", text: "Hipotireoidismo" },
   { label: "Hipertireoidismo", text: "Hipertireoidismo" },
   { label: "Epilepsia", text: "Epilepsia" },
   { label: "Depressão", text: "Depressão" },
   { label: "Transtorno de ansiedade", text: "Transtorno de ansiedade" },
-  { label: "Doença hepática crônica", text: "Doença hepática crônica", search: "cirrose hepatopatia" },
-  { label: "Doença oncológica", text: "Doença oncológica", search: "câncer neoplasia" }
+  { label: "Doença hepática crônica", text: "Doença hepática crônica", search: ["cirrose", "hepatopatia"] },
+  { label: "Doença oncológica", text: "Doença oncológica", search: ["câncer", "neoplasia"] }
 ];
 var AP_NEGATIVE = "Nega comorbidades";
 
@@ -118,7 +118,9 @@ function mountInlineClinicalList(area, settings) {
     var known = settings.options.some(function (item) { return sameItem(item.text, token); }) || normalize(token) === normalize(settings.negative);
     var term = known ? "" : normalize(token);
     var matches = settings.options.filter(function (item) {
-      return !term || normalize(item.label + " " + item.text + " " + (item.search || "")).indexOf(term) >= 0;
+      return !term || [item.label, item.text].concat(item.search || []).some(function (name) {
+        return normalize(name).startsWith(term);
+      });
     });
     function selectItem(item, selected, completing) {
       var next = items.filter(function (value) { return normalize(value) !== normalize(settings.negative); });

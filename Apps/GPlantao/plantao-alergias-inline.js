@@ -117,7 +117,7 @@ function mountInlineAllergies(area, body) {
       return (
         list.indexOf(item) === index &&
         term &&
-        normalize(item).indexOf(term) >= 0
+        normalize(item).startsWith(term)
       );
     });
     function completeMedicine(medicine) {
@@ -154,7 +154,7 @@ function mountInlineAllergies(area, body) {
             removeAllergy(selectedMedicine);
             return;
           }
-          if (!term || normalize(medicine).indexOf(term) < 0) {
+          if (!term || !normalize(medicine).startsWith(term)) {
             addAllergy(medicine);
             return true;
           }

@@ -24,7 +24,7 @@ try {
   // Seed existing content without simulating a whole-document paste completion.
   await editor.fill(prefix + suffix);
   await editor.evaluate(el => { const pos = el.value.indexOf('# MUC : ') + 8; el.focus(); el.setSelectionRange(pos, pos); });
-  await editor.pressSequentially('los');
+  await editor.pressSequentially('lo');
   assert.equal(await editor.inputValue(), prefix + 'Losartana | ' + suffix);
   assert.equal(await dialog.isVisible(), false);
   assert.equal(await page.getByRole('button', { name: /^Horários de / }).count(), 0);
@@ -120,7 +120,7 @@ try {
   await page.locator('.topbar').screenshot({ path: '.wrangler/qa/muc/severe-topbar-mobile.png' });
   await editor.fill(prefix + suffix);
   await editor.evaluate(el => { const pos = el.value.indexOf('# MUC : ') + 8; el.focus(); el.setSelectionRange(pos, pos); });
-  await editor.pressSequentially('los');
+  await editor.pressSequentially('lo');
   await dialog.waitFor({ state: 'visible' });
   await dialog.getByRole('button', { name: 'Cancelar', exact: true }).click();
   page.once('dialog', prompt => prompt.accept());
