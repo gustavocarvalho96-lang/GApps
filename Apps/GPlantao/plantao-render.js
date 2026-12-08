@@ -127,23 +127,6 @@ function renderOptions(protocol, parent, headerActions) {
           render();
         })
       );
-      var hsvpControl = div("row hsvp-control");
-      var hsvpButton = textButton(
-        "HSVP",
-        "text-btn hsvp-toggle" + (state.openGroups.hsvp ? " active" : ""),
-        function () {
-          state.openGroups.hsvp = !state.openGroups.hsvp;
-          if (!state.openGroups.hsvp) state.openGroups.atestado = false;
-          render();
-        }
-      );
-      hsvpButton.setAttribute("aria-expanded", String(Boolean(state.openGroups.hsvp)));
-      hsvpButton.setAttribute("aria-controls", "hsvpOptions");
-      hsvpControl.appendChild(hsvpButton);
-      var hsvpOptions = div("row" + (state.openGroups.hsvp ? "" : " hidden"));
-      hsvpOptions.id = "hsvpOptions";
-      hsvpControl.appendChild(hsvpOptions);
-      headerActions.appendChild(hsvpControl);
       var atestadoControl = div("allergy-control anamnese-atestado-control");
       atestadoControl.appendChild(
         textButton(
@@ -178,8 +161,8 @@ function renderOptions(protocol, parent, headerActions) {
         );
       }
       atestadoControl.appendChild(atestadoMenu);
-      hsvpOptions.appendChild(atestadoControl);
-      hsvpOptions.appendChild(
+      headerActions.appendChild(atestadoControl);
+      headerActions.appendChild(
         textButton(
           "Pré Tramal",
           "text-btn pre-med-toggle" +
@@ -628,8 +611,7 @@ function renderEditable(protocol, body, headerActions) {
   if (protocol.freeGroupsEnabled) renderFreeGroups(body);
   if (protocol.collapsibleSections) renderCollapsibleSections(protocol, body);
   if (protocol.id === "reavaliacao") renderReavaliacaoVitals(body);
-  if (protocol.id === "reavaliacao" && state.openGroups.hsvpReavaliacao)
-    renderHighRiskReavaliacao(body);
+  if (protocol.id === "reavaliacao") renderHighRiskReavaliacao(body);
   if (protocol.labTranscription) {
     var lab = div("panel stack reavaliacao-lab-panel");
     var header = div("reavaliacao-panel-head");
@@ -844,18 +826,6 @@ function renderProtocol(protocol) {
   header.appendChild(headerLeft);
   card.appendChild(header);
   renderOptions(protocol, card, actions);
-  if (protocol.id === "reavaliacao") {
-    var hsvpButton = textButton(
-      "HSVP",
-      "text-btn hsvp-toggle" + (state.openGroups.hsvpReavaliacao ? " active" : ""),
-      function () {
-        state.openGroups.hsvpReavaliacao = !state.openGroups.hsvpReavaliacao;
-        render();
-      }
-    );
-    hsvpButton.setAttribute("aria-expanded", String(Boolean(state.openGroups.hsvpReavaliacao)));
-    actions.appendChild(hsvpButton);
-  }
   actions.appendChild(
     textButton("Copiar", "text-btn copy-all-button", function () {
       copyProtocolText(protocol);

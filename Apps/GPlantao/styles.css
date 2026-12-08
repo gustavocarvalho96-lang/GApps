@@ -1318,23 +1318,6 @@ textarea.anamnese-editor {
   background: var(--accent-soft);
 }
 
-.text-btn.hsvp-toggle {
-  padding: 5px 8px;
-  min-height: 28px;
-  font-size: 11px;
-  font-weight: 600;
-  color: #64748b;
-  border: 1px solid #e2e8f0;
-  background: #f8fafc;
-}
-
-.text-btn.hsvp-toggle:hover,
-.text-btn.hsvp-toggle.active {
-  color: #334155;
-  border-color: #cbd5e1;
-  background: #f1f5f9;
-}
-
 .inline-allergy-panel {
   position: absolute;
   z-index: 5;
