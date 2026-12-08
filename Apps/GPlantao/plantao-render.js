@@ -127,55 +127,6 @@ function renderOptions(protocol, parent, headerActions) {
           render();
         })
       );
-      var atestadoControl = div("allergy-control anamnese-atestado-control");
-      atestadoControl.appendChild(
-        textButton(
-          "Atestado",
-          "text-btn atestado-toggle" +
-            ((state.editableText || "").indexOf("Atestado medico:") >= 0 ? " active" : ""),
-          function () {
-            state.openGroups.atestado = !state.openGroups.atestado;
-            render();
-          }
-        )
-      );
-      var atestadoMenu = div(
-        "allergy-menu atestado-menu" + (state.openGroups.atestado ? "" : " hidden")
-      );
-      ANAMNESE_ATTESTATION_OPTIONS.forEach(function (option) {
-        atestadoMenu.appendChild(
-          textButton(option.label, "allergy-option", function () {
-            updateAnamneseAttestationInTemplate(option.text);
-            state.openGroups.atestado = false;
-            render();
-          })
-        );
-      });
-      if ((state.editableText || "").indexOf("Atestado medico:") >= 0) {
-        atestadoMenu.appendChild(
-          textButton("Remover atestado", "allergy-option allergy-clear", function () {
-            updateAnamneseAttestationInTemplate("");
-            state.openGroups.atestado = false;
-            render();
-          })
-        );
-      }
-      atestadoControl.appendChild(atestadoMenu);
-      headerActions.appendChild(atestadoControl);
-      headerActions.appendChild(
-        textButton(
-          "Pré Tramal",
-          "text-btn pre-med-toggle" +
-            ((state.editableText || "").indexOf(ANAMNESE_PRE_MED_TRAMAL_TEXT) >= 0
-              ? " active"
-              : ""),
-          function () {
-            updateAnamnesePreMedicationInTemplate();
-            showToast("Pre medicacao inserida");
-            render();
-          }
-        )
-      );
       otoOroBlock.appendChild(anamneseButtons);
       if (state.openGroups.physicalExam) {
         var examCategories = [
@@ -553,56 +504,6 @@ function renderReavaliacaoVitals(body) {
   body.appendChild(panel);
 }
 
-function renderHighRiskReavaliacao(body) {
-  var panel = div("panel stack high-risk-panel");
-  var header = div("reavaliacao-panel-head");
-  var titleWrap = div("high-risk-title-wrap");
-  var title = div("panel-title");
-  title.textContent = "Medicação de alto risco";
-  var description = div("high-risk-description");
-  description.textContent = "Registro de reavaliação após analgesia opioide";
-  titleWrap.appendChild(title);
-  titleWrap.appendChild(description);
-  header.appendChild(titleWrap);
-  var highRiskToggle = textButton(
-    state.openGroups.highRisk ? "Ocultar opções" : "Selecionar medicação",
-    "text-btn high-risk-toggle" + (state.openGroups.highRisk ? " active" : ""),
-    function () {
-      state.openGroups.highRisk = !state.openGroups.highRisk;
-      render();
-    }
-  );
-  highRiskToggle.setAttribute("aria-expanded", String(Boolean(state.openGroups.highRisk)));
-  header.appendChild(highRiskToggle);
-  panel.appendChild(header);
-
-  if (state.openGroups.highRisk) {
-    var row = div("row high-risk-options");
-    HIGH_RISK_MEDICATION_OPTIONS.forEach(function (option) {
-      row.appendChild(
-        textButton(option.label, "text-btn high-risk-medication-btn", function () {
-          updateHighRiskReavaliacao(option);
-          state.openGroups.highRisk = false;
-          showToast("Reavaliacao de alto risco inserida");
-          render();
-        })
-      );
-    });
-    if ((state.editableText || "").indexOf("medicacao de alto risco") >= 0) {
-      row.appendChild(
-        textButton("Remover alto risco", "text-btn danger-btn", function () {
-          updateHighRiskReavaliacao(null);
-          state.openGroups.highRisk = false;
-          showToast("Reavaliacao removida");
-          render();
-        })
-      );
-    }
-    panel.appendChild(row);
-  }
-  body.appendChild(panel);
-}
-
 function renderEditable(protocol, body, headerActions) {
   if (protocol.clinicalTemplate) {
     renderClinicalForm(protocol, body, headerActions);
@@ -611,7 +512,6 @@ function renderEditable(protocol, body, headerActions) {
   if (protocol.freeGroupsEnabled) renderFreeGroups(body);
   if (protocol.collapsibleSections) renderCollapsibleSections(protocol, body);
   if (protocol.id === "reavaliacao") renderReavaliacaoVitals(body);
-  if (protocol.id === "reavaliacao") renderHighRiskReavaliacao(body);
   if (protocol.labTranscription) {
     var lab = div("panel stack reavaliacao-lab-panel");
     var header = div("reavaliacao-panel-head");

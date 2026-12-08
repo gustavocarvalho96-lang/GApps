@@ -54,86 +54,6 @@ var ALLERGY_OPTIONS = [
 ];
 var ALLERGY_QUICK_OPTIONS = ["Dipirona", "Diclofenaco", "Penicilina benzatina", "Amoxicilina"];
 var NO_KNOWN_ALLERGIES_TEXT = "Nega alergias medicamentosas";
-var ANAMNESE_PRE_MED_TRAMAL_TEXT =
-  "Paciente avaliado antes da administracao de Tramal, indicada por necessidade clinica de analgesia e controle de dor importante, com justificativa baseada em quadro algico significativo e necessidade de controle sintomatico. Sinais vitais recentes: PA | FC | FR | SATO2, nivel de consciencia preservado, responsivo, dor EVA __/10. Sem sinais clinicos de instabilidade respiratoria ou hemodinamica no momento.";
-var ANAMNESE_ATTESTATION_OPTIONS = [
-  {
-    label: "IVAS 2d",
-    text: "Atestado medico: Paciente avaliado(a) em atendimento medico, apresentando quadro clinico compativel com infeccao de vias aereas superiores, com sintomas respiratorios que limitam temporariamente suas atividades laborais e risco de transmissao no periodo sintomatico inicial. Atesto afastamento por 2 dias, a contar desta data."
-  },
-  {
-    label: "GECA 1d",
-    text: "Atestado medico: Paciente avaliado(a) em atendimento medico, apresentando quadro gastrointestinal agudo, com sintomas que limitam temporariamente suas atividades laborais e demandam repouso, hidratacao e tratamento sintomatico. Atesto afastamento por 1 dia, a contar desta data."
-  },
-  {
-    label: "Dor 1d",
-    text: "Atestado medico: Paciente avaliado(a) em atendimento medico, apresentando quadro algico, com limitacao funcional temporaria para suas atividades laborais habituais. Atesto afastamento por 1 dia, a contar desta data."
-  },
-  {
-    label: "Enxaqueca 1d",
-    text: "Atestado medico: Paciente avaliado(a) em atendimento medico, apresentando quadro clinico compativel com cefaleia/enxaqueca, com sintomas que limitam temporariamente suas atividades laborais e demandam repouso e tratamento sintomatico. Atesto afastamento por 1 dia, a contar desta data."
-  },
-  {
-    label: "Dengue 3d",
-    text: "Atestado medico: Paciente avaliado(a) em atendimento medico, apresentando quadro clinico compativel com sindrome febril aguda/suspeita de dengue, com sintomas sistemicos que limitam temporariamente suas atividades laborais e demandam repouso, hidratacao e acompanhamento clinico. Atesto afastamento por 3 dias, a contar desta data."
-  },
-  {
-    label: "Conjuntivite 2d",
-    text: "Atestado medico: Paciente avaliado(a) em atendimento medico, apresentando quadro ocular compativel com conjuntivite, com sintomas locais e potencial risco de transmissao conforme evolucao clinica. Necessita afastamento temporario de suas atividades laborais. Atesto afastamento por 2 dias, a contar desta data."
-  },
-  {
-    label: "Sinusite 2d",
-    text: "Atestado medico: Paciente avaliado(a) em atendimento medico, apresentando quadro clinico compativel com rinossinusite aguda, com sintomas respiratorios e dor/desconforto facial que limitam temporariamente suas atividades laborais. Atesto afastamento por 2 dias, a contar desta data."
-  },
-  {
-    label: "Amigdalite 2d",
-    text: "Atestado medico: Paciente avaliado(a) em atendimento medico, apresentando quadro clinico compativel com faringoamigdalite aguda, com odinofagia e sintomas sistemicos que limitam temporariamente suas atividades laborais. Atesto afastamento por 2 dias, a contar desta data."
-  },
-  {
-    label: "Otite 1d",
-    text: "Atestado medico: Paciente avaliado(a) em atendimento medico, apresentando quadro clinico compativel com otalgia/otite, com dor e desconforto que limitam temporariamente suas atividades laborais. Atesto afastamento por 1 dia, a contar desta data."
-  },
-  {
-    label: "Lombalgia 2d",
-    text: "Atestado medico: Paciente avaliado(a) em atendimento medico, apresentando quadro algico lombar, com limitacao funcional temporaria para suas atividades laborais habituais, especialmente esforco fisico, flexao de tronco ou permanencia prolongada em uma mesma posicao. Atesto afastamento por 2 dias, a contar desta data."
-  },
-  {
-    label: "Colica renal 2d",
-    text: "Atestado medico: Paciente avaliado(a) em atendimento medico, apresentando quadro clinico compativel com colica renal, com dor intensa e limitacao funcional temporaria para suas atividades laborais. Atesto afastamento por 2 dias, a contar desta data."
-  },
-  {
-    label: "ITU 1d",
-    text: "Atestado medico: Paciente avaliado(a) em atendimento medico, apresentando quadro urinario agudo, com sintomas que limitam temporariamente suas atividades laborais e demandam tratamento e hidratacao. Atesto afastamento por 1 dia, a contar desta data."
-  },
-  {
-    label: "Vertigem 1d",
-    text: "Atestado medico: Paciente avaliado(a) em atendimento medico, apresentando quadro clinico compativel com vertigem/tontura, com instabilidade e limitacao temporaria para atividades laborais, especialmente as que exigem deslocamento, equilibrio, conducao de veiculos ou operacao de maquinas. Atesto afastamento por 1 dia, a contar desta data."
-  },
-  {
-    label: "Gastrite 1d",
-    text: "Atestado medico: Paciente avaliado(a) em atendimento medico, apresentando quadro gastrointestinal alto, com dor/desconforto epigastrico e sintomas associados que limitam temporariamente suas atividades laborais. Atesto afastamento por 1 dia, a contar desta data."
-  },
-  {
-    label: "Escabiose 1d",
-    text: "Atestado medico: Paciente avaliado(a) em atendimento medico, apresentando quadro dermatologico compativel com escabiose, necessitando tratamento e medidas de controle de transmissao. Atesto afastamento por 1 dia, a contar desta data."
-  },
-  {
-    label: "Herpes zoster 3d",
-    text: "Atestado medico: Paciente avaliado(a) em atendimento medico, apresentando quadro dermatologico doloroso compativel com herpes zoster, com dor e desconforto que limitam temporariamente suas atividades laborais. Atesto afastamento por 3 dias, a contar desta data."
-  },
-  {
-    label: "Gota 2d",
-    text: "Atestado medico: Paciente avaliado(a) em atendimento medico, apresentando quadro inflamatorio articular agudo, com dor e limitacao funcional temporaria para deambulacao e atividades laborais habituais. Atesto afastamento por 2 dias, a contar desta data."
-  },
-  {
-    label: "Pele infeccao 2d",
-    text: "Atestado medico: Paciente avaliado(a) em atendimento medico, apresentando quadro de infeccao de pele/partes moles, com dor, sinais inflamatorios locais e necessidade de tratamento, repouso relativo e acompanhamento clinico. Atesto afastamento por 2 dias, a contar desta data."
-  },
-  {
-    label: "Hemorr/fissura 1d",
-    text: "Atestado medico: Paciente avaliado(a) em atendimento medico, apresentando quadro anorretal doloroso, com sintomas que limitam temporariamente suas atividades laborais e demandam tratamento sintomatico e medidas locais. Atesto afastamento por 1 dia, a contar desta data."
-  }
-];
 var state = {
   severePatient: false,
   selectedId: "administrativo",
@@ -183,8 +103,7 @@ var state = {
     physicalExam: false,
     physicalExamSection: "",
     scores: false,
-    atestado: false,
-    highRisk: false
+    atestado: false
   }
 };
 
@@ -526,8 +445,7 @@ function selectProtocol(id) {
     physicalExam: false,
     physicalExamSection: "",
     scores: false,
-    atestado: false,
-    highRisk: false
+    atestado: false
   };
   var protocol = findProtocol(id);
   state.atestaditeTexts =
@@ -790,77 +708,6 @@ function normalizeAnamneseVitalsText(text, replacement) {
 function updateAnamneseVitalsInTemplate() {
   var replacement = "(" + formatAnamneseVitals() + ").";
   state.editableText = normalizeAnamneseVitalsText(state.editableText || "", replacement);
-  saveAnamneseDraft("Anamnese salva");
-}
-
-function removeAnamneseAttestationBlock(text) {
-  var lines = (text || "").split("\n");
-  var next = [];
-  var skipping = false;
-  for (var i = 0; i < lines.length; i += 1) {
-    var line = lines[i];
-    if (/^\s*Atestado medico:/i.test(line)) {
-      skipping = true;
-      continue;
-    }
-    if (skipping && /^\s*$/.test(line)) continue;
-    if (skipping && /^\s*(?:\d+\s*-|#)/.test(line)) {
-      skipping = false;
-      next.push(line);
-      continue;
-    }
-    if (!skipping) next.push(line);
-  }
-  return next.join("\n").replace(/\n{3,}/g, "\n\n");
-}
-
-function setAnamneseAttestationBlock(text, attestationText) {
-  var next = removeAnamneseAttestationBlock(text || "");
-  if (!attestationText) return next;
-  var conductPattern = /(#\s*Conduta\s*:\s*)/i;
-  if (conductPattern.test(next)) {
-    return next
-      .replace(conductPattern, function (marker) {
-        return marker + "\n" + attestationText + "\n\n";
-      })
-      .replace(/\n{3,}/g, "\n\n");
-  }
-  return next.trimEnd() + "\n\n# Conduta :\n" + attestationText;
-}
-
-function updateAnamneseAttestationInTemplate(attestationText) {
-  var editor = document.querySelector("textarea.anamnese-editor");
-  var source = editor ? editor.value : state.editableText;
-  state.editableText = setAnamneseAttestationBlock(source || "", attestationText);
-  if (editor) editor.value = state.editableText;
-  saveAnamneseDraft("Anamnese salva");
-}
-
-function removeAnamnesePreMedicationBlock(text) {
-  var escaped = ANAMNESE_PRE_MED_TRAMAL_TEXT.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  return (text || "")
-    .replace(new RegExp("\\n?" + escaped + "\\n?", "g"), "\n")
-    .replace(/\n{3,}/g, "\n\n");
-}
-
-function setAnamnesePreMedicationBlock(text) {
-  var next = removeAnamnesePreMedicationBlock(text || "");
-  var conductPattern = /(#\s*Conduta\s*:\s*)/i;
-  if (conductPattern.test(next)) {
-    return next
-      .replace(conductPattern, function (marker) {
-        return marker + "\n" + ANAMNESE_PRE_MED_TRAMAL_TEXT + "\n\n";
-      })
-      .replace(/\n{3,}/g, "\n\n");
-  }
-  return next.trimEnd() + "\n\n" + ANAMNESE_PRE_MED_TRAMAL_TEXT;
-}
-
-function updateAnamnesePreMedicationInTemplate() {
-  var editor = document.querySelector("textarea.anamnese-editor");
-  var source = editor ? editor.value : state.editableText;
-  state.editableText = setAnamnesePreMedicationBlock(source || "");
-  if (editor) editor.value = state.editableText;
   saveAnamneseDraft("Anamnese salva");
 }
 

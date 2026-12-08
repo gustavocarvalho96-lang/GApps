@@ -16,7 +16,7 @@ try {
     window.textButton = (text, className, callback) => { const el = document.createElement('button'); el.textContent = text; el.className = className; el.onclick = callback; return el; };
   });
   const appSource = await readFile(new URL('../Apps/GPlantao/app.js', import.meta.url), 'utf8');
-  await page.addScriptTag({ content: appSource.slice(0, appSource.indexOf('var ANAMNESE_PRE_MED_TRAMAL_TEXT')) });
+  await page.addScriptTag({ content: appSource.slice(0, appSource.indexOf('var state =')) });
   for (const file of ['plantao-alergias-inline.js', 'plantao-ap-inline.js', 'plantao-muc-inline.js']) await page.addScriptTag({ content: await readFile(new URL('../Apps/GPlantao/' + file, import.meta.url), 'utf8') });
   await page.evaluate(() => {
     const area = document.querySelector('textarea');
