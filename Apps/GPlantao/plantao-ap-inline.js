@@ -44,7 +44,8 @@ function writeInlineAp(area, items, section, appendSeparator) {
   if (appendSeparator && value) value += " | ";
   area.setRangeText(value, line.start, line.end, "end");
   state.editableText = area.value;
-  saveAnamneseDraft("Anamnese salva");
+  if (state.selectedId === "internacao") saveInternacaoDraft();
+  else saveAnamneseDraft("Anamnese salva");
 }
 
 function mountInlineAp(area) {

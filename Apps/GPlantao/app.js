@@ -928,11 +928,6 @@ function boot() {
   if (clearSavedDataBtn) {
     clearSavedDataBtn.addEventListener("click", clearAllSavedData);
   }
-  var severePatientToggle = el("severePatientToggle");
-  if (severePatientToggle) severePatientToggle.addEventListener("click", function () {
-    state.severePatient = !state.severePatient;
-    render();
-  });
   render();
 }
 

@@ -764,7 +764,15 @@ function renderEditable(protocol, body, headerActions) {
     mountInlineMuc(area);
     if (typeof mountHmaAi === "function") mountHmaAi(area, body, headerActions);
   } else {
-    body.appendChild(area);
+    if (protocol.id === "internacao") {
+      var wrap = div("anamnese-inline-editor");
+      area.setAttribute("aria-label", "Internação");
+      wrap.appendChild(area);
+      body.appendChild(wrap);
+      mountInlineMuc(area);
+    } else {
+      body.appendChild(area);
+    }
   }
 }
 
@@ -816,6 +824,19 @@ function renderProtocol(protocol) {
   h.textContent = protocol.title;
   titleBox.appendChild(h);
   var actions = div("header-actions");
+  if (protocol.id === "anamnese" || protocol.id === "internacao") {
+    var severePatientToggle = textButton("Paciente grave", "severe-patient-toggle", function () {
+      state.severePatient = !state.severePatient;
+      render();
+      el("severePatientToggle").focus({ preventScroll: true });
+    });
+    severePatientToggle.id = "severePatientToggle";
+    severePatientToggle.setAttribute("aria-pressed", String(state.severePatient));
+    severePatientToggle.title = state.severePatient
+      ? "Desativar edição de dosagem e horários dos medicamentos"
+      : "Habilitar dosagem e horários dos medicamentos";
+    actions.appendChild(severePatientToggle);
+  }
   if (isEditable(protocol.id)) actions.appendChild(createClearTemplateButton(protocol));
   var headerLeft = div("header-left");
   headerLeft.appendChild(titleBox);
@@ -910,13 +931,6 @@ function renderAtestaditeSidebar(items) {
 }
 
 function render() {
-  var severePatientToggle = el("severePatientToggle");
-  if (severePatientToggle) {
-    severePatientToggle.setAttribute("aria-pressed", String(Boolean(state.severePatient)));
-    severePatientToggle.title = state.severePatient
-      ? "Desativar edição de dosagem e horários dos medicamentos"
-      : "Habilitar dosagem e horários dos medicamentos";
-  }
   var lists = filtered();
   var protocol = currentProtocol();
   if (protocol) state.selectedId = protocol.id;
