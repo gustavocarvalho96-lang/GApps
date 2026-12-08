@@ -136,10 +136,6 @@ var ANAMNESE_ATTESTATION_OPTIONS = [
 ];
 var state = {
   severePatient: false,
-  susMode: false,
-  regularFreeRecipe: null,
-  susFreeRecipe: null,
-  susFreeRecipeOriginal: null,
   selectedId: "administrativo",
   selectedOption: 0,
   selectedOrientationOption: 0,
@@ -509,9 +505,6 @@ function selectProtocol(id) {
   state.selectedOption = 0;
   state.selectedOrientationOption = 0;
   state.selectedAntibiotic = 0;
-  state.regularFreeRecipe = null;
-  state.susFreeRecipe = null;
-  state.susFreeRecipeOriginal = null;
   state.selectedReferral = 0;
   state.referralMode = "ambulatorial";
   state.useParacetamolAlt = false;
@@ -673,7 +666,7 @@ function applyReplacements(text, replacements) {
   return text;
 }
 
-function getOriginalPrescription(protocol) {
+function getPrescription(protocol) {
   if (!protocol) return "";
   if (isEditable(protocol.id)) return state.editableText;
   var base = protocol.prescription || "";
@@ -695,16 +688,6 @@ function getOriginalPrescription(protocol) {
     base = applyReplacements(base, window.escopolaminaDipironaAllergyReplacements);
   }
   return base;
-}
-
-function getSusPrescription(protocol) {
-  if (!state.susMode || !recipeProtocols.includes(protocol) || isEditable(protocol.id)) return null;
-  return buildSusPrescription(getOriginalPrescription(protocol), protocol.title);
-}
-
-function getPrescription(protocol) {
-  var sus = getSusPrescription(protocol);
-  return sus ? sus.text : getOriginalPrescription(protocol);
 }
 
 function finalText(protocol) {
@@ -945,29 +928,6 @@ function boot() {
   if (clearSavedDataBtn) {
     clearSavedDataBtn.addEventListener("click", clearAllSavedData);
   }
-  var susToggle = el("susToggle");
-  if (susToggle) susToggle.addEventListener("click", function () {
-    state.susMode = !state.susMode;
-    susToggle.setAttribute("aria-pressed", String(state.susMode));
-    if (state.selectedId === "receita-livre") {
-      if (state.susMode) {
-        state.regularFreeRecipe = state.editableText;
-        if (state.susFreeRecipe !== null && state.susFreeRecipeOriginal === state.editableText) {
-          state.editableText = state.susFreeRecipe;
-        } else {
-          var sus = buildSusPrescription(state.editableText, "Receita livre");
-          state.editableText = sus.text || "Uso oral:\n\n";
-          if (sus.review.length) showToast("Confira os itens e a posologia da receita SUS.");
-        }
-      } else {
-        state.susFreeRecipe = state.editableText;
-        state.editableText = state.regularFreeRecipe ?? "Uso oral:\n\n";
-        state.susFreeRecipeOriginal = state.editableText;
-        state.regularFreeRecipe = null;
-      }
-    }
-    render();
-  });
   var severePatientToggle = el("severePatientToggle");
   if (severePatientToggle) severePatientToggle.addEventListener("click", function () {
     state.severePatient = !state.severePatient;

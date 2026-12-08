@@ -108,11 +108,6 @@ button {
   border-color: #fdba74;
   background: #fff1e6;
 }
-.sus-toggle[aria-pressed="true"] {
-  color: #065f46;
-  border-color: #86c7b0;
-  background: #e7f6ef;
-}
 .severe-patient-toggle:focus-visible { outline: 2px solid #c2410c; outline-offset: 3px; }
 
 .sidebar-visibility-toggle {

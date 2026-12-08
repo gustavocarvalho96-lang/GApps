@@ -72,12 +72,6 @@ function copyProtocolText(protocol, mode) {
     copyText(result);
     return;
   }
-  var sus = getSusPrescription(protocol);
-  if ((sus && (!sus.text || sus.review.length)) ||
-      (state.susMode && protocol.id === "receita-livre" && /Dose: ___|Definir plano de hidratação/.test(state.editableText))) {
-    showToast("Revise os itens e complete a posologia na Receita livre antes de copiar.");
-    return;
-  }
   copyText(finalText(protocol));
 }
 
