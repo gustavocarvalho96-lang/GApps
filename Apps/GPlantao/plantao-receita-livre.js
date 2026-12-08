@@ -35,11 +35,18 @@ function renderFreeGroups(body) {
         })
         .forEach(function (item) {
           var text = key === "antibiotics" ? item[1].replace(/^\s*Uso oral:\s*/i, "") : item[1];
+          var label = item[0];
+          if (state.susMode && key !== "orientacoes") {
+            var sus = buildSusPrescription(text, "Receita livre");
+            if (!sus.text) return;
+            text = sus.text;
+            if (sus.review.length) label = text.split("\n")[0];
+          }
           row.appendChild(
             dotButton(
-              item[0],
+              label,
               function () {
-                addTextToEditable(item[0], text);
+                addTextToEditable(label, text);
               },
               (state.editableText || "").indexOf(text) >= 0
             )

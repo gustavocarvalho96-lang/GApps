@@ -375,7 +375,7 @@ function renderOptions(protocol, parent, headerActions) {
     );
     parent.appendChild(row);
   });
-  var currentPrescription = getPrescription(protocol);
+  var currentPrescription = getOriginalPrescription(protocol);
   var hasStandaloneDipirona = /dipirona/i.test(
     currentPrescription.replace(/Escopolamina \+ dipirona/gi, "")
   );
@@ -851,9 +851,32 @@ function renderProtocol(protocol) {
     var t = div("panel-title");
     t.textContent = "Receita";
     var pre = document.createElement("pre");
-    pre.textContent = getPrescription(protocol);
+    var sus = getSusPrescription(protocol);
+    pre.textContent = sus ? sus.text || "Receita SUS pendente de revisão." : getOriginalPrescription(protocol);
     panel.appendChild(t);
     panel.appendChild(pre);
+    if (sus && sus.review.length) {
+      var review = document.createElement("details");
+      var summary = document.createElement("summary");
+      summary.textContent = "Alterações e itens para revisar (" + sus.review.length + ")";
+      review.appendChild(summary);
+      var list = document.createElement("ul");
+      sus.review.forEach(function (item) {
+        var li = document.createElement("li");
+        li.textContent = item.text;
+        if (item.href) {
+          var source = document.createElement("a");
+          source.href = item.href;
+          source.target = "_blank";
+          source.rel = "noopener noreferrer";
+          source.textContent = "Fonte";
+          li.append(" ", source);
+        }
+        list.appendChild(li);
+      });
+      review.appendChild(list);
+      panel.appendChild(review);
+    }
     body.appendChild(panel);
     var orientation = getOrientation(protocol);
     if (orientation) {
