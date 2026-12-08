@@ -740,9 +740,10 @@ async function readLocally(img, setStatus, signal) {
   let worker;
   let currentPass;
   const results = [];
+  const table = findAttendanceTable(img);
   try {
     setStatus("Carregando o leitor local…");
-    worker = await Tesseract.createWorker("por+eng", 1, {
+    worker = await Tesseract.createWorker(table ? "por" : "por+eng", 1, {
       workerPath: appAssetUrl("vendor/worker.min.js"),
       corePath: appAssetUrl("vendor/tesseract-core"),
       langPath: appAssetUrl("vendor/tessdata"),
@@ -756,6 +757,11 @@ async function readLocally(img, setStatus, signal) {
         if (!signal.aborted) setStatus(String(error));
       }
     });
+    if (table) {
+      const rows = await readAttendanceTable(worker, table, setStatus, signal);
+      if (rows) return { rows, log: "Tabela Primeiro Atendimento · " + rows.length + " linha(s)" };
+      await worker.setParameters({ tessedit_pageseg_mode: "3", tessedit_char_whitelist: "" });
+    }
     for (const pass of OCR_PASSES) {
       signal.throwIfAborted();
       currentPass = pass;
@@ -769,6 +775,7 @@ async function readLocally(img, setStatus, signal) {
       }
     }
   } finally {
+    if (table) table.canvas.width = table.canvas.height = 0;
     await worker?.terminate();
   }
   return {

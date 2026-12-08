@@ -4,7 +4,7 @@ import { extname } from "node:path";
 import { pathToFileURL } from "node:url";
 
 const root = new URL("../../", import.meta.url);
-const allowed = /^\/(?:GFluxo\.html|Apps\/Shared\/(?:browser-compat\.js|ui\.css|logo-stethoscope-c\.svg)|Apps\/GFluxo\/(?:app\.js|styles\.css|vendor\/(?:[\w.-]+\/)?[\w.-]+))$/;
+const allowed = /^\/(?:GFluxo\.html|Apps\/Shared\/(?:browser-compat\.js|ui\.css|logo-stethoscope-c\.svg)|Apps\/GFluxo\/(?:app\.js|attendance-ocr\.js|styles\.css|vendor\/(?:[\w.-]+\/)?[\w.-]+))$/;
 const types = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript",

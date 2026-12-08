@@ -11,6 +11,10 @@ Leitura de prints
 4. Gere o PNG quando a distribuição estiver pronta. Use “Editar lista de pacientes”
    para corrigir ou montar a fila manualmente.
 
+Nos prints do painel “Primeiro Atendimento”, o leitor procura a tabela e lê a coluna
+Paciente separadamente. Confira a grafia e preencha as idades que ficarem em branco.
+Quando as letras estiverem pequenas, amplie a tabela antes de tirar o print.
+
 A leitura local usa Tesseract e arquivos incluídos no projeto. Para usar sem internet,
 com Node.js instalado, execute na raiz: node Apps/GFluxo/servir-local.mjs
 Abra http://127.0.0.1:8765/GFluxo.html. A abertura direta por file:// oferece edição
