@@ -46,3 +46,32 @@ test("lê os nomes por posição e preserva o sobrenome que continua sem outro a
   const merged = functions.mergeAttendanceNames(table, [lines, lines]);
   assert.deepEqual(Array.from(merged, ({ name }) => name), ["Beatriz Lima", "Isabel Costa Silveira"]);
 });
+
+test("localiza a tabela quando o recorte começa no cabeçalho cinza", () => {
+  const width = 565, height = 82;
+  const pixels = new Uint8ClampedArray(width * height * 4).fill(255);
+  const paint = (left, top, right, bottom, gray) => {
+    for (let y = top; y < bottom; y++) {
+      for (let x = left; x < right; x++) {
+        pixels.fill(gray, (y * width + x) * 4, (y * width + x) * 4 + 3);
+      }
+    }
+  };
+  paint(7, 0, width, 14, 180);
+  paint(20, 16, 38, 21, 90);
+  paint(44, 16, 100, 21, 90);
+  paint(20, 26, 38, 31, 90);
+  paint(44, 26, 100, 31, 90);
+  const canvas = {
+    getContext: () => ({ drawImage() {}, getImageData: () => ({ data: pixels }) })
+  };
+  const find = vm.runInNewContext(attendanceJs + "\nfindAttendanceTable", {
+    document: { createElement: () => canvas }
+  });
+  const table = find({ width, height });
+  assert.equal(table.headerTop, 0);
+  assert.equal(table.headerBottom, 13);
+  assert.equal(table.top, 15);
+  assert.ok(table.column(0.078) >= 41 && table.column(0.078) <= 44);
+  assert.ok(table.bottom >= 30 && table.bottom <= 35);
+});

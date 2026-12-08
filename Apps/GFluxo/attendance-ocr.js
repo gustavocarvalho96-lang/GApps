@@ -1,4 +1,4 @@
-// Coordinates inside the "Primeiro Atendimento" table, relative to its blue title bar.
+// Column positions relative to the outer edge of the "Primeiro Atendimento" table.
 const ATTENDANCE_COLUMNS = {
   id: [0.018, 0.071],
   name: [0.078, 0.285],
@@ -45,14 +45,34 @@ function findAttendanceTable(image) {
       current = null;
     }
   }
-  for (const bar of bars.sort((a, b) => (b.bottom - b.top) - (a.bottom - a.top))) {
-    const unit = bar.width / 560;
-    if (bar.bottom - bar.top < 8 * unit) continue;
-    const column = (fraction) => Math.round(bar.x + bar.width * fraction);
+  const candidates = bars.filter((bar) => bar.bottom - bar.top >= 8 * bar.width / 560)
+    .sort((a, b) => (b.bottom - b.top) - (a.bottom - a.top));
+  // A crop can start directly at the gray column headings, with no blue title.
+  for (let y = 0; y < Math.min(height, Math.ceil(width * 0.07)); y++) {
+    let count = 0;
+    let left = -1;
+    let right = -1;
+    for (let x = 0; x < width; x++) {
+      const i = (y * width + x) * 4;
+      if (data[i] < 140 || data[i] > 210 || Math.abs(data[i] - data[i + 2]) > 18) continue;
+      if (left < 0) left = x;
+      right = x;
+      count++;
+    }
+    if (count >= width * 0.75) {
+      const outerWidth = (right - left + 1) / 0.984;
+      candidates.push({ x: left - outerWidth * 0.016, width: outerWidth, scanFrom: 0 });
+      break;
+    }
+  }
+  for (const candidate of candidates) {
+    const unit = candidate.width / 560;
+    const column = (fraction) => Math.max(0, Math.min(width, Math.round(candidate.x + candidate.width * fraction)));
     let headerTop = -1;
     let headerBottom = -1;
-    const until = Math.min(height, bar.bottom + Math.ceil(32 * unit));
-    for (let y = bar.bottom + Math.max(1, Math.round(3 * unit)); y < until; y++) {
+    const scanFrom = candidate.scanFrom ?? candidate.bottom + Math.max(1, Math.round(3 * unit));
+    const until = Math.min(height, scanFrom + Math.ceil(32 * unit));
+    for (let y = scanFrom; y < until; y++) {
       let gray = 0;
       const left = column(0.08), right = column(0.70);
       for (let x = left; x < right; x++) {
@@ -109,7 +129,9 @@ function attendanceCrop(table, field, options) {
   if (options.contrast) {
     const pixels = context.getImageData(pad, pad, scaledWidth, scaledHeight);
     for (let i = 0; i < pixels.data.length; i += 4) {
-      const value = (pixels.data[i] - 150) * 2.75 + 65;
+      const value = field === "header"
+        ? (pixels.data[i] - 65) * 2.25
+        : (pixels.data[i] - 150) * 2.75 + 65;
       pixels.data[i] = pixels.data[i + 1] = pixels.data[i + 2] = value;
     }
     context.putImageData(pixels, pad, pad);
@@ -183,7 +205,7 @@ async function readAttendanceTable(worker, table, setStatus, signal) {
     const crop = attendanceCrop(table, field, options);
     try {
       await worker.setParameters({
-        tessedit_pageseg_mode: header ? "7" : "6",
+        tessedit_pageseg_mode: header && !options.contrast ? "7" : "6",
         tessedit_char_whitelist: field === "age" ? "0123456789" : ""
       });
       const { data } = await worker.recognize(crop.canvas, {}, { text: true, tsv: true });
@@ -192,8 +214,12 @@ async function readAttendanceTable(worker, table, setStatus, signal) {
       crop.canvas.width = crop.canvas.height = 0;
     }
   }
-  const header = normalizeLoose(await recognize("header", { scale: 7 }));
-  if (!/\bPACIENTE\b/.test(header) || !/\b(?:IDADE|SETOR|ESPECIALIDADE)\b/.test(header)) return null;
+  const isAttendanceHeader = (text) => {
+    const header = normalizeLoose(text);
+    return /\bPACIENTE\b/.test(header) && /\b(?:IDADE|SETOR|ESPECIALIDADE)\b/.test(header);
+  };
+  if (!isAttendanceHeader(await recognize("header", { scale: 7 })) &&
+      !isAttendanceHeader(await recognize("header", { scale: 5, contrast: true }))) return null;
   setStatus("Lendo a coluna de pacientes…");
   const names = mergeAttendanceNames(table, [
     await recognize("name", { scale: 5 }),

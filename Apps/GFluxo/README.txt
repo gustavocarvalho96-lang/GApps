@@ -12,7 +12,8 @@ Leitura de prints
    para corrigir ou montar a fila manualmente.
 
 Nos prints do painel “Primeiro Atendimento”, o leitor procura a tabela e lê a coluna
-Paciente separadamente. Confira a grafia e preencha as idades que ficarem em branco.
+Paciente separadamente. Pode colar só a tabela, desde que inclua o cabeçalho cinza.
+Confira a grafia e preencha as idades que ficarem em branco.
 Quando as letras estiverem pequenas, amplie a tabela antes de tirar o print.
 
 A leitura local usa Tesseract e arquivos incluídos no projeto. Para usar sem internet,
