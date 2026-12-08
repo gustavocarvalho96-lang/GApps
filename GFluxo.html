@@ -6,7 +6,7 @@
     <title>Fluxo</title>
     <script src="Apps/GFluxo/vendor/html2canvas.min.js"></script>
     <script src="Apps/GFluxo/vendor/tesseract.min.js"></script>
-    <link rel="stylesheet" href="Apps/GFluxo/styles.css" />
+    <link rel="stylesheet" href="Apps/GFluxo/styles.css?v=fluxo-2" />
     <link rel="stylesheet" href="Apps/Shared/ui.css?v=20260906-clear-template-3" />
   </head>
   <body>
@@ -22,9 +22,9 @@
             </div>
             <div class="toolbar-left">
               <button id="closeAllBtn" class="btn round close-btn" title="Fechar tudo">&times;</button>
-              <button id="rotateBtn" class="btn rotate-btn" title="Rodizio"><span>&#8635;</span><span id="rotateLabel">-</span></button>
+              <button id="rotateBtn" class="btn rotate-btn" title="Rodízio" aria-label="Avançar rodízio"><span>&#8635;</span><span id="rotateLabel">-</span></button>
               <button id="fastTrackBtn" class="btn pill" title="Incluir Fast Track">&#9889;</button>
-              <button id="verificationBtn" class="btn pill off" title="Verificacao">&#10003;</button>
+              <button id="verificationBtn" class="btn pill off" title="Verificação" aria-label="Verificação">&#10003;</button>
               <button id="clearBtn" class="btn round" title="Limpar lista">&#128465;</button>
               <button id="saveNowBtn" class="btn round" title="Salvar neste computador">&#128190;</button>
             </div>
@@ -45,7 +45,28 @@
         <section class="grid">
           <aside class="card left">
             <div id="leftSections" class="stack"></div>
+            <section id="imageReview" class="section hidden" aria-labelledby="imageReviewLabel">
+              <strong id="imageReviewLabel">Revisar print</strong>
+              <a id="openReadingImage" target="_blank" rel="noopener" aria-label="Abrir print em tamanho original">
+                <img id="readingImage" class="upload-preview" alt="Print selecionado" />
+              </a>
+              <div class="actions">
+                <button id="localOcrBtn" class="btn">Ler neste dispositivo</button>
+                <button id="discardOcrBtn" class="btn">Descartar print</button>
+              </div>
+              <div id="reviewStatus" class="status" role="status"></div>
+              <div id="reviewFields" class="section hidden">
+                <label for="reviewInput">Resultado da leitura</label>
+                <textarea id="reviewInput" class="input" rows="6" spellcheck="false" aria-describedby="rowFormat"></textarea>
+                <button id="applyOcrBtn" class="btn ok">Aplicar à lista</button>
+              </div>
+            </section>
             <div id="verificationPanel" class="verification-box hidden"></div>
+            <details class="section">
+              <summary>Editar lista de pacientes</summary>
+              <p id="rowFormat" class="hint">Uma pessoa por linha. Os campos adicionais são opcionais e separados por ponto e vírgula. Ordem dos campos depois do nome: idade, oncológico, odonto, confiança e Fast Track. Use sim ou não para as categorias.</p>
+              <textarea id="rawInput" class="input" rows="6" aria-label="Lista de pacientes" aria-describedby="rowFormat" spellcheck="false"></textarea>
+            </details>
             <div id="flagWarning" class="status warn hidden">Aten&ccedil;&atilde;o: existem nomes suspeitos ou com baixa confian&ccedil;a. Revise antes de enviar.</div>
             <div id="readingSummary" class="section hidden"></div>
           </aside>
@@ -64,6 +85,6 @@
       </div>
     </main>
     <script src="Apps/Shared/browser-compat.js?v=20260916-cent-1"></script>
-    <script src="Apps/GFluxo/app.js?v=20260916-cent-1"></script>
+    <script src="Apps/GFluxo/app.js?v=fluxo-2"></script>
 </body>
 </html>

@@ -1,21 +1,26 @@
-Fluxo UPA Portatil
+GFluxo — fila de atendimento
 
-Como abrir:
-1. Entre nesta pasta.
-2. De dois cliques em abrir_app.bat.
-3. Se preferir, abra GFluxo.html direto no navegador.
+Abra GFluxo.html na raiz do GApps. O arquivo abrir_app.bat também abre essa página.
+Para transportar o aplicativo, mantenha GFluxo.html, Apps/GFluxo e Apps/Shared na mesma
+estrutura de pastas. A versão hospedada dá acesso ao Menu.
 
-Como levar para outro computador:
-Copie a pasta GFluxo inteira para um pendrive ou compacte em .zip.
+Leitura de prints
+1. Configure os consultórios em uso.
+2. Cole um print, arraste-o para “Enviar print” ou escolha a imagem.
+3. Confira as linhas no painel de revisão e clique em “Aplicar à lista”.
+4. Gere o PNG quando a distribuição estiver pronta. Use “Editar lista de pacientes”
+   para corrigir ou montar a fila manualmente.
 
-Observacao importante:
-O app nao precisa instalar nada. A leitura automatica de imagem usa html2canvas, tesseract.js,
-o nucleo WebAssembly e os idiomas por/eng incluidos na pasta vendor.
+A leitura local usa Tesseract e arquivos incluídos no projeto. Para usar sem internet,
+com Node.js instalado, execute na raiz: node Apps/GFluxo/servir-local.mjs
+Abra http://127.0.0.1:8765/GFluxo.html. A abertura direta por file:// oferece edição
+manual e exportação. A fila salva no navegador é específica de cada endereço de acesso.
 
-Salvamento:
-O GFluxo salva automaticamente neste computador pelo navegador. Ao reabrir no mesmo navegador,
-ele restaura consultorios, lista de pacientes, opcoes e ordem dos paineis.
-O botao de disquete forca o salvamento manual. O botao de lixeira limpa a lista e salva esse estado vazio.
+O botão de verificação congela a distribuição exibida. Depois de revisar a segunda
+imagem, clique em “Comparar com a base”. Homônimos sem identificação suficiente,
+idades divergentes e grafias semelhantes aparecem como casos a conferir.
 
-Se quiser uma versao .exe totalmente offline, sera necessario instalar Node/npm ou usar outro computador com
-essas ferramentas para gerar um pacote Electron/Neutralino.
+As configurações e a lista aplicada são salvas automaticamente neste navegador.
+O disquete força o salvamento. A lixeira limpa a lista salva. Os prints e resultados
+de revisão ficam apenas na sessão aberta. O indicador de confiança abaixo de 96
+sinaliza linhas que merecem atenção e não representa uma probabilidade calibrada.
