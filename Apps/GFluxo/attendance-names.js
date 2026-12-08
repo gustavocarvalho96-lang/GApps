@@ -107,6 +107,27 @@ function attendanceNameBounds(table, line, previous, next) {
   };
 }
 
+function chooseAttendanceName(readings, fallback, topAligned) {
+  const words = (name) => name.split(" ").length;
+  const fallbackWords = words(fallback);
+  const minimum = fallbackWords === 1 ? 0.64 : 0.75;
+  const candidates = readings.filter((reading) => {
+    if (reading.score < minimum || !reading.name) return false;
+    if (words(reading.name) >= fallbackWords) return true;
+    // Tesseract sometimes splits one name in two; accept a full line corroborated by another crop.
+    const letters = (name) => normalizeLoose(name).replace(/[^\p{L}]/gu, "").length;
+    return reading.score >= 0.88 && letters(reading.name) >= letters(fallback) * 0.85 &&
+      readings.some((other) => other !== reading && other.score >= 0.88 &&
+        words(other.name) === words(reading.name) && levenshteinSimilarity(other.name, reading.name) >= 0.88);
+  }).sort((a, b) => b.score - a.score);
+  const [highest, alternative] = candidates;
+  if (topAligned && candidates.includes(topAligned) && highest.score - topAligned.score <= 0.035) {
+    return topAligned;
+  }
+  return alternative && highest.score - alternative.score < 0.025 &&
+    alternative.name.length > highest.name.length ? alternative : highest;
+}
+
 async function refineAttendanceNames(table, names, setStatus, signal) {
   const reader = await prepareAttendanceNameReader();
   const lines = names.flatMap((row) => row.lines);
@@ -121,7 +142,6 @@ async function refineAttendanceNames(table, names, setStatus, signal) {
     const narrow = { ...bounds, top: bounds.top + inset, height: bounds.height - inset * 2 };
     const second = await recognizeAttendanceName(reader, table.canvas, narrow.height >= 4 ? narrow : bounds, "high");
     const oneWord = !line.name.includes(" ");
-    const minimum = oneWord ? 0.64 : 0.75;
     const readings = [first, second];
     if (!oneWord && normalizeLoose(first.name) !== normalizeLoose(second.name) && bounds.leftMargin &&
         bounds.height > 4 * inset) {
@@ -139,12 +159,16 @@ async function refineAttendanceNames(table, names, setStatus, signal) {
         ...bounds, left: bounds.left - bounds.leftMargin, width: bounds.width + bounds.leftMargin
       }, "low"));
     }
-    const candidates = readings
-      .filter(({ name, score }) => score >= minimum && name.split(" ").length >= line.name.split(" ").length)
-      .sort((a, b) => b.score - a.score);
-    const [highest, alternative] = candidates;
-    const best = alternative && highest.score - alternative.score < 0.025 &&
-      alternative.name.length > highest.name.length ? alternative : highest;
+    let topAligned;
+    if (index === 0 && bounds.top > table.top && bounds.top - table.top <= 2 * inset &&
+        [first, second].every(({ name }) => name.split(" ").length < line.name.split(" ").length)) {
+      // The first row can use the whitespace next to the header as additional top padding.
+      topAligned = await recognizeAttendanceName(reader, table.canvas, {
+        ...bounds, top: Math.max(table.top, bounds.top - inset)
+      }, "low");
+      readings.push(topAligned);
+    }
+    const best = chooseAttendanceName(readings, line.name, topAligned);
     if (best) updated.set(line, best.name);
   }
   return names.map((row) => ({

@@ -9,7 +9,7 @@ const attendanceNamesJs = await readFile(new URL("../Apps/GFluxo/attendance-name
 const functions = vm.runInNewContext(
   attendanceJs + "\n" + attendanceNamesJs + "\n" +
   js.slice(0, js.indexOf('$("localOcrBtn").onclick')) +
-  "\n({ parsePatients, parseHospitalScreenshotText, compareRemainingPatients, mergeMultiPassResults, attendanceLines, mergeAttendanceNames, decodeAttendanceName })",
+  "\n({ parsePatients, parseHospitalScreenshotText, compareRemainingPatients, mergeMultiPassResults, attendanceLines, mergeAttendanceNames, decodeAttendanceName, chooseAttendanceName })",
   { URL, document: {}, window: { location: { href: "https://example.test/GFluxo.html" } } }
 );
 
@@ -84,4 +84,12 @@ test("o leitor latino preserva letras duplas somente quando separadas pelo marca
     data: winningClasses.flatMap((winner) => [0, 1, 2, 3].map((index) => index === winner ? 1 : 0))
   };
   assert.equal(functions.decodeAttendanceName(output, ["", "A", "L", " "]).name, "ALLA");
+});
+
+test("aceita uma grafia corroborada quando o primeiro leitor dividiu um nome em duas palavras", () => {
+  const raw = "Bea triz Ferreira da Costa";
+  const first = { name: "Beatriz Ferreira da Costa", score: 0.95 };
+  const second = { name: "Beatriz Ferreira da Casta", score: 0.93 };
+  assert.equal(functions.chooseAttendanceName([first, second], raw), first);
+  assert.equal(functions.chooseAttendanceName([first, { name: "Beatriz Costa", score: 0.99 }], raw), undefined);
 });
