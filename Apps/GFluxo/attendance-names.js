@@ -6,13 +6,13 @@ function prepareAttendanceNameReader() {
       const base = appAssetUrl("vendor/paddle-ocr/");
       const [ort, dictionaryResponse] = await Promise.all([
         import(base + "ort.wasm.min.mjs"),
-        fetch(base + "ppocrv5_latin_dict.txt")
+        fetch(base + "ppocrv6_dict.json")
       ]);
       if (!dictionaryResponse.ok) throw new Error("Dicionário do leitor de nomes indisponível.");
-      const dictionary = ["", ...(await dictionaryResponse.text()).trimEnd().split(/\r?\n/), " "];
+      const dictionary = ["", ...await dictionaryResponse.json(), " "];
       ort.env.wasm.numThreads = 1;
       ort.env.wasm.wasmPaths = base;
-      const model = await ort.InferenceSession.create(base + "rec_latin.onnx", { executionProviders: ["wasm"] });
+      const model = await ort.InferenceSession.create(base + "rec-small-v6.onnx", { executionProviders: ["wasm"] });
       return { ort, model, dictionary };
     })().catch((error) => {
       attendanceNameModel = null;
@@ -123,6 +123,17 @@ async function refineAttendanceNames(table, names, setStatus, signal) {
     const oneWord = !line.name.includes(" ");
     const minimum = oneWord ? 0.64 : 0.75;
     const readings = [first, second];
+    if (!oneWord && normalizeLoose(first.name) !== normalizeLoose(second.name) && bounds.leftMargin &&
+        bounds.height > 4 * inset) {
+      // Include a little more space before the first letter while trimming the top edge.
+      readings.push(await recognizeAttendanceName(reader, table.canvas, {
+        ...bounds,
+        left: bounds.left - inset,
+        width: bounds.width + inset,
+        top: bounds.top + inset,
+        height: bounds.height - inset
+      }, "low"));
+    }
     if (oneWord && bounds.leftMargin) {
       readings.push(await recognizeAttendanceName(reader, table.canvas, {
         ...bounds, left: bounds.left - bounds.leftMargin, width: bounds.width + bounds.leftMargin

@@ -1,7 +1,9 @@
-PP-OCRv5 Latin mobile recognition model and alphabet, by the PaddlePaddle authors.
-Apache 2.0. Files from the v1 release of https://github.com/gitakoos/ocr-models .
-Model SHA-256: 995b0f5f28d2073896a78c03b5b863eae6af3744bafa0245b8522beea6994927
-Alphabet SHA-256: ccbcc45730b3fbbd9050c5bc74db6a99067141ef1035e3d14889a84a6b9b1aff
+PP-OCRv6 Small recognition model and alphabet, by the PaddlePaddle authors.
+Apache 2.0. Source: https://huggingface.co/PaddlePaddle/PP-OCRv6_small_rec_onnx
+Revision b8f84f0b80c529de40b4fbb3544b84fa7233a513.
+rec-small-v6.onnx is the upstream inference.onnx without changes.
+Model SHA-256: 5435fd747c9e0efe15a96d0b378d5bd157e9492ed8fd80edf08f30d02fa24634
+ppocrv6_dict.json contains PostProcess.character_dict from inference.yml, in order.
 
 ONNX Runtime Web 1.22.0, by Microsoft and contributors. MIT.
 JavaScript and WebAssembly files from the onnxruntime-web 1.22.0 npm package.
