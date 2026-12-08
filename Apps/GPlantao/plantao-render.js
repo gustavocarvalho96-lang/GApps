@@ -825,7 +825,7 @@ function renderProtocol(protocol) {
   titleBox.appendChild(h);
   var actions = div("header-actions");
   if (protocol.id === "anamnese" || protocol.id === "internacao") {
-    var severePatientToggle = textButton("Paciente grave", "severe-patient-toggle", function () {
+    var severePatientToggle = textButton("Paciente grave", "text-btn severe-patient-toggle", function () {
       state.severePatient = !state.severePatient;
       render();
       el("severePatientToggle").focus({ preventScroll: true });

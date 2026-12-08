@@ -92,24 +92,6 @@ button {
   position: relative;
 }
 
-.severe-patient-toggle {
-  min-height: 38px;
-  padding: 8px 13px;
-  border: 1px solid #cbd5e1;
-  border-radius: 999px;
-  background: #fff;
-  color: #475569;
-  font-size: 13px;
-  font-weight: 800;
-  cursor: pointer;
-}
-.severe-patient-toggle[aria-pressed="true"] {
-  color: #9a3412;
-  border-color: #fdba74;
-  background: #fff1e6;
-}
-.severe-patient-toggle:focus-visible { outline: 2px solid #c2410c; outline-offset: 3px; }
-
 .sidebar-visibility-toggle {
   min-height: 38px;
   border: 1px solid rgba(37, 99, 235, .32);
@@ -703,7 +685,8 @@ textarea.clinical-result-editor { min-height: 350px; }
 }
 
 .text-btn.copy-all-button,
-.text-btn.vitals-fill-button {
+.text-btn.vitals-fill-button,
+.text-btn.severe-patient-toggle {
   padding: 5px 9px;
   border-color: #e2e8f0;
   background: transparent;
@@ -714,7 +697,9 @@ textarea.clinical-result-editor { min-height: 350px; }
 }
 
 .text-btn.copy-all-button:hover,
-.text-btn.vitals-fill-button:hover {
+.text-btn.vitals-fill-button:hover,
+.text-btn.severe-patient-toggle:hover,
+.text-btn.severe-patient-toggle[aria-pressed="true"] {
   border-color: rgba(15, 118, 110, .22);
   background: var(--accent-soft);
   color: var(--accent-strong);
