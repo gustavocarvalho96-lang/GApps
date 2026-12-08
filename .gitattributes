@@ -4,3 +4,4 @@
 *.png binary
 *.wasm binary
 *.gz binary
+*.onnx binary

@@ -12,7 +12,8 @@ Leitura de prints
    para corrigir ou montar a fila manualmente.
 
 Nos prints do painel “Primeiro Atendimento”, o leitor procura a tabela e lê a coluna
-Paciente separadamente. Pode colar só a tabela, desde que inclua o cabeçalho cinza.
+Paciente separadamente, com uma segunda leitura de grafia pelo PaddleOCR no navegador.
+Pode colar só a tabela, desde que inclua o cabeçalho cinza.
 Confira a grafia e preencha as idades que ficarem em branco.
 Quando as letras estiverem pequenas, amplie a tabela antes de tirar o print.
 

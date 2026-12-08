@@ -189,10 +189,11 @@ function mergeAttendanceNames(table, passes) {
   for (const line of found) {
     const prior = rows.at(-1);
     if (attendanceHasIdInk(table, line)) {
-      rows.push(line);
+      rows.push({ ...line, lines: [line] });
     } else if (prior && line.top - prior.bottom <= 8 * table.unit &&
                line.top - prior.top < 16 * table.unit) {
       prior.name += " " + line.name;
+      prior.lines.push(line);
     }
   }
   return rows;
@@ -221,7 +222,7 @@ async function readAttendanceTable(worker, table, setStatus, signal) {
   if (!isAttendanceHeader(await recognize("header", { scale: 7 })) &&
       !isAttendanceHeader(await recognize("header", { scale: 5, contrast: true }))) return null;
   setStatus("Lendo a coluna de pacientes…");
-  const names = mergeAttendanceNames(table, [
+  let names = mergeAttendanceNames(table, [
     await recognize("name", { scale: 5 }),
     await recognize("name", { scale: 5, contrast: true }),
     await recognize("name", { scale: 7 })
@@ -234,6 +235,12 @@ async function readAttendanceTable(worker, table, setStatus, signal) {
     await recognize("age", { scale: 7, contrast: true })
   ];
   const categories = await recognize("categories", { scale: 5, contrast: true });
+  try {
+    setStatus("Carregando o leitor local de nomes…");
+    names = await refineAttendanceNames(table, names, setStatus, signal);
+  } catch {
+    signal.throwIfAborted();
+  }
   const aligned = (line, name) => Math.abs(line.top - name.top) <= 3.5 * table.unit;
   return names.map((name) => {
     const readAges = ages.map((pass) => pass.find((line) =>

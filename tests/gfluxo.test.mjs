@@ -5,10 +5,11 @@ import vm from "node:vm";
 
 const js = await readFile(new URL("../Apps/GFluxo/app.js", import.meta.url), "utf8");
 const attendanceJs = await readFile(new URL("../Apps/GFluxo/attendance-ocr.js", import.meta.url), "utf8");
+const attendanceNamesJs = await readFile(new URL("../Apps/GFluxo/attendance-names.js", import.meta.url), "utf8");
 const functions = vm.runInNewContext(
-  attendanceJs + "\n" +
+  attendanceJs + "\n" + attendanceNamesJs + "\n" +
   js.slice(0, js.indexOf('$("localOcrBtn").onclick')) +
-  "\n({ parsePatients, parseHospitalScreenshotText, compareRemainingPatients, mergeMultiPassResults, attendanceLines, mergeAttendanceNames })",
+  "\n({ parsePatients, parseHospitalScreenshotText, compareRemainingPatients, mergeMultiPassResults, attendanceLines, mergeAttendanceNames, decodeAttendanceName })",
   { URL, document: {}, window: { location: { href: "https://example.test/GFluxo.html" } } }
 );
 
@@ -74,4 +75,13 @@ test("localiza a tabela quando o recorte começa no cabeçalho cinza", () => {
   assert.equal(table.top, 15);
   assert.ok(table.column(0.078) >= 41 && table.column(0.078) <= 44);
   assert.ok(table.bottom >= 30 && table.bottom <= 35);
+});
+
+test("o leitor latino preserva letras duplas somente quando separadas pelo marcador CTC", () => {
+  const winningClasses = [0, 1, 1, 2, 0, 2, 1, 3];
+  const output = {
+    dims: [1, winningClasses.length, 4],
+    data: winningClasses.flatMap((winner) => [0, 1, 2, 3].map((index) => index === winner ? 1 : 0))
+  };
+  assert.equal(functions.decodeAttendanceName(output, ["", "A", "L", " "]).name, "ALLA");
 });
