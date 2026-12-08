@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plantão · Preview SUS</title>
+<style>
+:root{font:15px/1.5 system-ui,sans-serif;color:#17313b;background:#f4f7f7;--ink:#17313b;--mute:#50666b;--line:#dce7e7;--accent:#087165;--wash:#e6f4ef}
+*{box-sizing:border-box}body{margin:0}button,input,select{font:inherit;color:inherit}button{cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #087165;outline-offset:3px}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;padding:15px max(24px,calc((100vw - 1160px)/2));background:white;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:750;font-size:20px}.brand img{width:33px;height:33px}.actions,.tabs,.filters{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+button,.toolbar-label{border:1px solid var(--line);border-radius:8px;background:#fff;padding:7px 12px;white-space:nowrap}.toolbar-label{color:var(--mute)}button[aria-pressed=true]{background:var(--wash);color:#075f52;border-color:#96c5b8;font-weight:700}button:hover{border-color:#68aa9a}
+main{max-width:1160px;margin:auto;padding:28px 24px 48px}h1{margin:2px 0 6px;font-size:clamp(27px,5vw,40px);line-height:1.15;letter-spacing:-.035em}h2{margin:0;font-size:18px}.subtitle{color:var(--mute);margin:0 0 19px}.preview{font-size:12px;color:var(--mute);font-weight:650}
+.recipe-preview{padding:17px;margin-bottom:16px}.recipe-preview h2{margin:14px 0 8px}.recipe-preview pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;padding:14px;background:#f0f5f4;border-radius:8px;font:inherit}.recipe-preview details{margin-top:14px}.recipe-preview .addon{display:flex;align-items:center;gap:6px;margin-top:9px}.recipe-preview label select{width:100%}.recipe-preview #variant-label{flex:1}.border-box{background:white;border:1px solid var(--line);border-radius:14px;overflow:hidden}.controls{padding:17px;display:grid;gap:13px}.tabs button{font-weight:650}.filters label{display:grid;gap:4px;font-weight:650;font-size:13px}.filters input,.filters select,.draft input{min-width:0;padding:8px 9px;border:1px solid #aabbbb;border-radius:7px;background:#fff}.filters label:first-child{flex:1;min-width:185px}
+.results{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}.results.sus-active{grid-template-columns:minmax(0,1fr) 290px}.table-scroll{overflow:auto}.count{display:block;padding:10px 17px;color:var(--mute);border-top:1px solid var(--line);font-size:13px}
+table{width:100%;border-collapse:collapse;text-align:left}th,td{padding:11px 13px;vertical-align:top;border-bottom:1px solid var(--line)}th{font-size:13px;background:#f0f5f4}tr:last-child td{border-bottom:0}.name{font-weight:680}.detail{font-size:13px;color:var(--mute);margin-top:3px;overflow-wrap:anywhere}.status{white-space:nowrap;border-radius:5px;padding:3px 6px;font-size:12px;font-weight:680;background:#eef0f1;color:#3c525a}.status.listed,.status.reference,.status.alternative{background:var(--wash);color:#075f52}.status.different,.status.review{background:#fcf0d6;color:#674800}summary{cursor:pointer;color:#076859;font-weight:650;font-size:13px}ul{margin:7px 0;padding-left:17px}.presentation{margin-bottom:7px}.presentation button{font-size:12px;padding:3px 6px;margin-left:4px}
+.draft{padding:15px;display:grid;gap:12px}.draft p{margin:0;color:var(--mute);font-size:13px}.draft label{display:grid;gap:4px;font-size:13px;font-weight:650}.draft input{width:100%}.selected{padding:10px;border-radius:8px;background:var(--wash);overflow-wrap:anywhere}footer{color:var(--mute);font-size:13px;margin:14px 0}a{color:#076859}.empty{padding:24px;text-align:center;color:var(--mute)}[hidden]{display:none!important}
+@media(max-width:850px){.results.sus-active{grid-template-columns:minmax(0,1fr)}.draft{order:-1}}@media(max-width:540px){main,header{padding-left:12px;padding-right:12px}th,td{padding:9px 8px}.actions{font-size:12px}.toolbar-label,.actions button{padding:5px 7px}table{min-width:480px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><img src="../Apps/Shared/logo-stethoscope-c.svg" alt="">Plantão <span class="preview">Preview</span></div>
+  <div class="actions" aria-label="Barra superior">
+    <span class="toolbar-label">Paciente grave</span>
+    <span class="toolbar-label">Atestadite</span>
+    <button id="sus" type="button" aria-pressed="false">SUS</button>
+    <span class="toolbar-label">Limpar</span>
+    <span class="toolbar-label">Menu</span>
+  </div>
+</header>
+<main>
+  <h1 id="title">Medicações do Plantão</h1>
+  <p class="subtitle" id="description">Ative SUS na barra superior para abrir a versão baseada na RENAME.</p>
+  <section class="border-box recipe-preview" id="recipe-preview" aria-label="Preview da receita">
+    <div class="filters">
+      <label>Receita<select id="recipe"></select></label>
+      <label id="variant-label">Variação<select id="variant"></select></label>
+    </div>
+    <div id="recipe-addons" class="filters"></div>
+    <h2 id="recipe-title"></h2>
+    <pre id="recipe-body" aria-live="polite"></pre>
+    <details id="recipe-review" hidden><summary id="review-title"></summary><ul id="review-items"></ul></details>
+  </section>
+  <div class="results" id="results">
+    <section class="border-box" aria-label="Catálogo de medicações">
+      <div class="controls">
+        <div class="tabs" id="tabs" aria-label="Exibição"></div>
+        <div class="filters">
+          <label>Buscar<input id="search" type="search" placeholder="Ex.: amoxicilina"></label>
+          <label id="protocol-label">Receita<select id="protocol"><option value="">Todas as receitas</option></select></label>
+          <label id="status-label" hidden>Situação<select id="status"><option value="">Todas</option><option value="listed">Apresentação localizada</option><option value="different">Apresentação diferente</option><option value="review">Conferir apresentação</option><option value="alternative">Alternativa por indicação</option><option value="missing">Revisão do protocolo</option><option value="other">Outros itens</option></select></label>
+        </div>
+      </div>
+      <output id="count" class="count" aria-live="polite"></output>
+      <div class="table-scroll"><table><thead id="head"></thead><tbody id="rows"></tbody></table></div>
+    </section>
+    <aside class="draft border-box" id="draft" hidden>
+      <h2>Rascunho de demonstração</h2>
+      <p id="selected" class="selected" aria-live="polite">Selecione uma apresentação.</p>
+      <label>Dose prescrita<input id="dose" disabled></label>
+      <label>Frequência<input id="frequency" disabled></label>
+      <label>Duração<input id="duration" disabled></label>
+      <p>Posologia em branco para preenchimento conforme a indicação clínica. O preview não salva nem emite receitas.</p>
+    </aside>
+  </div>
+  <footer>Referência nacional. A disponibilidade na unidade depende da rede local. <a href="https://bvsms.saude.gov.br/bvs/publicacoes/relacao_nacional_medicamentos_2024_2ed.pdf#page=134">RENAME 2024, 2ª edição, Anexo I</a> · <a href="https://www.gov.br/saude/pt-br/composicao/sectics/rename">Atualizações do Ministério da Saúde</a></footer>
+</main>
+<script id="reference-data" type="application/json">{"catalog":[["acetato de betametasona + fosfato dissódico de betametasona","3 mg/mL + 3 mg/mL","suspensão injetável",133],["acetato de hidrocortisona","10 mg/g (1%)","creme",133],["acetato de medroxiprogesterona","50 mg/mL","suspensão injetável",133],["acetato de medroxiprogesterona","150 mg/mL","suspensão injetável",133],["acetato de medroxiprogesterona","10 mg","comprimido",133],["acetato de medroxiprogesterona + cipionato de estradiol","25 mg/0,5 mL + 5 mg/0,5 mL","suspensão injetável",133],["acetato de sódio","2 mEq/mL","solução injetável",133],["acetazolamida","250 mg","comprimido",133],["aciclovir","200 mg","comprimido",133],["aciclovir","50 mg/g (5%)","creme",133],["aciclovir","250 mg","pó para solução injetável",133],["ácido acetilsalicílico","100 mg","comprimido",133],["ácido acetilsalicílico","500 mg","comprimido",133],["ácido fólico","5 mg","comprimido",133],["ácido fólico","0,2 mg/mL","solução oral",133],["ácido folínico","15 mg","comprimido",134],["ácido salicílico (FN)","50 mg/g (5%)","pomada",134],["ácido valproico","250 mg","cápsula",134],["ácido valproico","250 mg","comprimido",134],["ácido valproico","300 mg","comprimido",134],["ácido valproico","500 mg","comprimido",134],["ácido valproico","50 mg/mL","solução oral",134],["ácido valproico","50 mg/mL","xarope",134],["albendazol","40 mg/mL","suspensão oral",134],["albendazol","400 mg","comprimido mastigável",134],["alcachofra (Cynara scolymus L.)","24 a 48 mg de derivados de ácido cafeoilquínico expressos em ácido clorogênico (dose diária)","cápsula",134],["alcachofra (Cynara scolymus L.)","24 a 48 mg de derivados de ácido cafeoilquínico expressos em ácido clorogênico (dose diária)","comprimido",134],["alcachofra (Cynara scolymus L.)","24 a 48 mg de derivados de ácido cafeoilquínico expressos em ácido clorogênico (dose diária)","solução oral",134],["alcachofra (Cynara scolymus L.)","24 a 48 mg de derivados de ácido cafeoilquínico expressos em ácido clorogênico (dose diária)","tintura",134],["alcatrão mineral (FN)","10 mg/g (1%)","pomada",135],["alendronato de sódio","10 mg","comprimido",135],["alendronato de sódio","70 mg","comprimido",135],["algestona acetofenida + enantato de estradiol","150 mg/mL + 10 mg/mL","solução injetável",135],["alopurinol","100 mg","comprimido",135],["alopurinol","300 mg","comprimido",135],["amoxicilina","50 mg/mL","suspensão oral",135],["amoxicilina","500 mg","cápsula",135],["amoxicilina","500 mg","comprimido",135],["amoxicilina + clavulanato de potássio","50 mg/mL + 12,5 mg/mL","suspensão oral",135],["amoxicilina + clavulanato de potássio","500 mg + 125 mg","comprimido",135],["aroeira (Schinus terebinthifolia Raddi)","1,932 mg de ácido gálico (dose diária)","gel vaginal",135],["aroeira (Schinus terebinthifolia Raddi)","1,932 mg de ácido gálico (dose diária)","óvulo vaginal",135],["atenolol","50 mg","comprimido",135],["atenolol","100 mg","comprimido",135],["azitromicina","500 mg","comprimido",135],["azitromicina","40 mg/mL","pó para suspensão oral",135],["babosa (Aloe vera (L.) Burm. f.)","10-70% gel fresco","creme",135],["babosa (Aloe vera (L.) Burm. f.)","10-70% gel fresco","gel",135],["benzilpenicilina benzatina","600.000 UI","pó para suspensão injetável",136],["benzilpenicilina benzatina","600.000 UI","suspensão injetável",136],["benzilpenicilina benzatina","1.200.000 UI","pó para suspensão injetável",136],["benzilpenicilina benzatina","1.200.000 UI","suspensão injetável",136],["benzilpenicilina potássica","5.000.000 UI","pó para solução injetável",136],["benzilpenicilina procaína + benzilpenicilina potássica","300.000 UI + 100.000 UI","pó para suspensão injetável",136],["benzoilmetronidazol","40 mg/mL","suspensão oral",136],["besilato de anlodipino","5 mg","comprimido",136],["besilato de anlodipino","10 mg","comprimido",136],["bicarbonato de sódio","84 mg/mL (8,4%) equivalente a 1 mEq/mL","solução injetável",136],["brometo de ipratrópio","0,25 mg/mL","solução para inalação",136],["brometo de ipratrópio","20 mcg/dose","solução aerossol",136],["budesonida","32 mcg","suspensão para inalação nasal",136],["budesonida","50 mcg","suspensão para inalação nasal",136],["budesonida","64 mcg","suspensão para inalação nasal",136],["cabergolina","0,5 mg","comprimido",136],["captopril","25 mg","comprimido",136],["carbamazepina","200 mg","comprimido",137],["carbamazepina","400 mg","comprimido",137],["carbamazepina","20 mg/mL","suspensão oral",137],["carbonato de cálcio","1.250 mg (equivalente a 500 mg de cálcio elementar)","comprimido",137],["carbonato de cálcio + colecalciferol","1.250 mg (equivalente a 500 mg de cálcio elementar) + 200 UI","comprimido",137],["carbonato de cálcio + colecalciferol","1.250 mg (equivalente a 500 mg de cálcio elementar) + 400 UI","comprimido",137],["carbonato de cálcio + colecalciferol","1.500 mg (equivalente a 600 mg de cálcio elementar) + 400 UI","comprimido",137],["carbonato de lítio","300 mg","comprimido",137],["carvão vegetal ativado","-","pó para suspensão oral",137],["carvedilol","3,125 mg","comprimido",137],["carvedilol","6,25 mg","comprimido",137],["carvedilol","12,5 mg","comprimido",137],["carvedilol","25 mg","comprimido",137],["cáscara-sagrada (Rhamnus purshiana)","20 a 30 mg de derivados hidroxiantracênicos expressos em cascarosídeo A (dose diária)","cápsula",137],["cáscara-sagrada (Rhamnus purshiana)","20 a 30 mg de derivados hidroxiantracênicos expressos em cascarosídeo A (dose diária)","tintura",138],["cefalexina","500 mg","cápsula",138],["cefalexina","500 mg","comprimido",138],["cefalexina","50 mg/mL","suspensão oral",138],["cefotaxima sódica","500 mg","pó para solução injetável",138],["ceftriaxona","250 mg","pó para solução injetável",138],["ceftriaxona","500 mg","pó para solução injetável",138],["ceftriaxona","1 g","pó para solução injetável",138],["cetoconazol","20 mg/mL (2%)","xampu",138],["cianocobalamina","500 mcg/mL","solução injetável",138],["ciprofloxacino","250 mg","comprimido",138],["ciprofloxacino","500 mg","comprimido",138],["claritromicina","50 mg/mL","grânulo para suspensão oral",138],["claritromicina","500 mg","cápsula",138],["claritromicina","250 mg","comprimido",138],["claritromicina","500 mg","comprimido",138],["clonazepam","2,5 mg/mL","solução oral",138],["cloranfenicol","250 mg","cápsula",138],["cloranfenicol","250 mg","comprimido",138],["cloreto de potássio","191 mg/mL (19,1%) equivalente a 2,56 mEq/mL","solução injetável",139],["cloreto de sódio","200 mg/mL (20%) equivalente a 3,4 mEq/mL","solução injetável",139],["cloreto de sódio","9 mg/mL (0,9%)","solução nasal",139],["cloreto de sódio","9 mg/mL (0,9%) equivalente a 0,154 mEq/mL","solução injetável",139],["cloridrato de amiodarona","50 mg/mL","solução injetável",139],["cloridrato de amiodarona","200 mg","comprimido",139],["cloridrato de amitriptilina","25 mg","comprimido",139],["cloridrato de amitriptilina","75 mg","comprimido",139],["cloridrato de biperideno","4 mg","comprimido de liberação prolongada",139],["cloridrato de biperideno","2 mg","comprimido",139],["cloridrato de bupivacaína","2,5 mg/mL (0,25%)","solução injetável",139],["cloridrato de bupivacaína","5 mg/mL (0,50%)","solução injetável",139],["cloridrato de clindamicina","150 mg","cápsula",139],["cloridrato de clindamicina","300 mg","cápsula",139],["cloridrato de clomipramina","10 mg","comprimido",139],["cloridrato de clomipramina","25 mg","comprimido",139],["cloridrato de clorpromazina","5 mg/mL","solução injetável",139],["cloridrato de clorpromazina","40 mg/mL","solução oral",139],["cloridrato de clorpromazina","25 mg","comprimido",139],["cloridrato de clorpromazina","100 mg","comprimido",139],["cloridrato de dobutamina","12,5 mg/mL","solução injetável",140],["cloridrato de dopamina","5 mg/mL","solução injetável",140],["cloridrato de fluoxetina","20 mg","cápsula",140],["cloridrato de fluoxetina","20 mg","comprimido",140],["cloridrato de hidralazina","25 mg","comprimido",140],["cloridrato de hidralazina","50 mg","comprimido",140],["cloridrato de lidocaína","10 mg/mL (1%)","solução injetável",140],["cloridrato de lidocaína","20 mg/mL (2%)","solução injetável",140],["cloridrato de lidocaína","20 mg/g (2%)","gel",140],["cloridrato de lidocaína","100 mg/mL (10%)","solução spray",140],["cloridrato de lidocaína + glicose","50 mg/mL + 75 mg/mL (5% + 7,5%)","solução injetável",140],["cloridrato de lidocaína + hemitartarato de epinefrina","2% + 1:200.000 (20 mg + 20 mcg/mL)","solução injetável",140],["cloridrato de lidocaína + hemitartarato de epinefrina","2% + 1:80.000 (20 mg + 12,5 mcg/mL)","solução injetável",140],["cloridrato de lidocaína + hemitartarato de epinefrina","1% + 1:200.000 (10 mg + 20 mcg/mL)","solução injetável",140],["cloridrato de metformina","500 mg","comprimido",140],["cloridrato de metformina","850 mg","comprimido",140],["cloridrato de metoclopramida","10 mg","comprimido",140],["cloridrato de metoclopramida","5 mg/mL","solução injetável",140],["cloridrato de metoclopramida","4 mg/mL","solução oral",140],["cloridrato de naloxona","0,4 mg/mL","solução injetável",141],["cloridrato de nortriptilina","10 mg","cápsula",141],["cloridrato de nortriptilina","25 mg","cápsula",141],["cloridrato de nortriptilina","50 mg","cápsula",141],["cloridrato de nortriptilina","75 mg","cápsula",141],["cloridrato de ondansetrona","4 mg","comprimido",141],["cloridrato de ondansetrona","4 mg","comprimido orodispersível",141],["cloridrato de ondansetrona","8 mg","comprimido",141],["cloridrato de ondansetrona","8 mg","comprimido orodispersível",141],["cloridrato de pilocarpina","20 mg/mL (2%)","solução oftálmica",141],["cloridrato de piridoxina","40 mg","comprimido",141],["cloridrato de prilocaína + felipressina","30 mg/mL (3%) + 0,03 UI/mL","solução injetável",141],["cloridrato de prometazina","25 mg","comprimido",141],["cloridrato de prometazina","25 mg/mL","solução injetável",141],["cloridrato de propafenona","300 mg","comprimido",141],["cloridrato de propafenona","150 mg","comprimido",141],["cloridrato de propranolol","10 mg","comprimido",141],["cloridrato de propranolol","40 mg","comprimido",141],["cloridrato de protamina","10 mg/mL","solução injetável",141],["cloridrato de tetraciclina","5 mg/g","pomada oftálmica",142],["cloridrato de tetraciclina","500 mg","cápsula",142],["cloridrato de tiamina","300 mg","comprimido",142],["cloridrato de verapamil","80 mg","comprimido",142],["cloridrato de verapamil","2,5 mg/mL","solução injetável",142],["cloridrato de verapamil","120 mg","comprimido",142],["dexametasona","1 mg/g (0,1%)","creme dermatológico",142],["dexametasona","1 mg/g (0,1%)","pomada oftálmica",142],["dexametasona","1 mg/mL (0,1%)","suspensão oftálmica",142],["dexametasona","4 mg","comprimido",142],["dexametasona","0,1 mg/mL","elixir",142],["dexametasona","4 mg/mL","solução injetável",142],["diazepam","5 mg/mL","solução injetável",142],["diazepam","5 mg","comprimido",142],["diazepam","10 mg","comprimido",142],["digliconato de clorexidina","0,12%","solução bucal",142],["digliconato de clorexidina","2% a 4%","solução para uso tópico",142],["digoxina","0,25 mg","comprimido",142],["digoxina","0,05 mg/mL","elixir",142],["dinitrato de isossorbida","5 mg","comprimido sublingual",142],["dipirona","500 mg","comprimido",143],["dipirona","500 mg/mL","solução oral",143],["dipirona","500 mg/mL","solução injetável",143],["dipropionato de beclometasona","50 mcg/dose","solução aerossol",143],["dipropionato de beclometasona","50 mcg/dose","suspensão para inalação nasal",143],["dipropionato de beclometasona","200 mcg/dose","pó para inalação oral",143],["dipropionato de beclometasona","200 mcg/dose","solução aerossol",143],["dipropionato de beclometasona","250 mcg/dose","solução aerossol",143],["dipropionato de beclometasona","200 mcg/dose","cápsula para inalação oral",143],["dipropionato de beclometasona","400 mcg/dose","pó para inalação oral",143],["dipropionato de beclometasona","400 mcg/dose","cápsula para inalação oral",143],["enantato de noretisterona + valerato de estradiol","50 mg/mL + 5 mg/mL","solução injetável",143],["epinefrina","1 mg/mL","solução injetável",143],["espinheira-santa (Maytenus ilicifolia Mart. ex Reissek e/ou Monteverdia ilicifolia (Mart. ex Reissek) Biral )","60 a 90 mg taninos totais expressos em pirogalol (dose diária)","cápsula",143],["espinheira-santa (Maytenus ilicifolia Mart. ex Reissek e/ou Monteverdia ilicifolia (Mart. ex Reissek) Biral )","60 a 90 mg taninos totais expressos em pirogalol (dose diária)","tintura",143],["espinheira-santa (Maytenus ilicifolia Mart. ex Reissek e/ou Monteverdia ilicifolia (Mart. ex Reissek) Biral )","60 a 90 mg taninos totais expressos em pirogalol (dose diária)","suspensão oral",144],["espinheira-santa (Maytenus ilicifolia Mart. ex Reissek e/ou Monteverdia ilicifolia (Mart. ex Reissek) Biral )","60 a 90 mg taninos totais expressos em pirogalol (dose diária)","emulsão oral",144],["espironolactona","25 mg","comprimido",144],["espironolactona","100 mg","comprimido",144],["estolato de eritromicina","25 mg/mL","suspensão oral",144],["estolato de eritromicina","500 mg","comprimido",144],["estolato de eritromicina","50 mg/mL","suspensão oral",144],["estriol","1 mg/g","creme vaginal",144],["estrogênios conjugados","0,625 mg/g","creme vaginal",144],["estrogênios conjugados","0,3 mg","comprimido",144],["estrogênios conjugados","0,625 mg","comprimido",144],["etinilestradiol + levonorgestrel","0,03 mg + 0,15 mg","comprimido",144],["fenitoína","100 mg","comprimido",144],["fenitoína","20 mg/mL","suspensão oral",144],["fenitoína","50 mg/mL","solução injetável",144],["fenobarbital","100 mg/mL","solução injetável",144],["fenobarbital","100 mg","comprimido",144],["fenobarbital","40 mg/mL","solução oral",144],["ferripolimaltose","50 mg/mL","solução oral",145],["ferripolimaltose","100 mg","comprimido mastigável",145],["ferripolimaltose","10 mg/mL","xarope",145],["finasterida","5 mg","comprimido",145],["fluconazol","150 mg","cápsula",145],["fluconazol","10 mg/mL","suspensão oral",145],["fluconazol","100 mg","cápsula",145],["flumazenil","0,1 mg/mL","solução injetável",145],["folinato de cálcio","15 mg","comprimido",145],["fosfato de cálcio tribásico + colecalciferol","1661,616 mg (600 mg de cálcio) + 400 UI","comprimido",145],["fosfato de clindamicina","10 mg/g","solução tópica",145],["fosfato de clindamicina","10 mg/g","gel",145],["fosfato de potássio monobásico + fosfato de potássio dibásico","0,03 g/mL + 0,1567 g/mL (equivalente a 2 mEq/mL)","solução injetável",145],["fosfato sódico de prednisolona","1 mg/mL","solução oral",145],["fosfato sódico de prednisolona","3 mg/mL","solução oral",145],["furosemida","40 mg","comprimido",145],["furosemida","10 mg/mL","solução injetável",145],["garra-do-diabo (Harpagophytum procumbens DC. ex Meissn.)","30 a 100 mg de harpagosídeo ou 45 a 150 mg de iridoides totais expressos em harpagosídeos (dose diária)","cápsula",146],["garra-do-diabo (Harpagophytum procumbens DC. ex Meissn.)","30 a 100 mg de harpagosídeo ou 45 a 150 mg de iridoides totais expressos em harpagosídeos (dose diária)","comprimido",146],["garra-do-diabo (Harpagophytum procumbens DC. ex Meissn.)","30 a 100 mg de harpagosídeo ou 45 a 150 mg de iridoides totais expressos em harpagosídeos (dose diária)","comprimido de liberação retardada",146],["gentamicina","5 mg/g","pomada oftálmica",146],["gentamicina","5 mg/mL","solução oftálmica",146],["glibenclamida","5 mg","comprimido",146],["glicerol","120 mg/mL","solução retal",146],["glicerol","72 mg","supositório retal",146],["gliclazida","30 mg","comprimido de liberação prolongada",146],["gliclazida","60 mg","comprimido de liberação prolongada",146],["gliclazida","80 mg","comprimido",146],["glicose","50 mg/mL (5%)","solução injetável",146],["glicose","100 mg/mL (10%)","solução injetável",146],["glicose","500 mg/mL (50%)","solução injetável",146],["guaco (Mikania glomerata Spreng.)","0,5 a 5 mg de cumarina (dose diária)","tintura",147],["guaco (Mikania glomerata Spreng.)","0,5 a 5 mg de cumarina (dose diária)","xarope",147],["guaco (Mikania glomerata Spreng.)","0,5 a 5 mg de cumarina (dose diária)","solução oral",147],["haloperidol","1 mg","comprimido",147],["haloperidol","5 mg","comprimido",147],["haloperidol","50 mg/mL","solução injetável",147],["haloperidol","2 mg/mL","solução oral",147],["haloperidol","5 mg/mL","solução injetável",147],["hemitartarato de norepinefrina","2 mg/mL","solução injetável",147],["heparina sódica","5.000 UI/0,25 mL","solução injetável",147],["hidróxido de alumínio","230 mg","comprimido",147],["hidróxido de alumínio","300 mg","comprimido",147],["hidróxido de alumínio","60 mg/mL","suspensão oral",147],["hidroclorotiazida","12,5 mg","comprimido",147],["hidroclorotiazida","25 mg","comprimido",147],["hipromelose","3 mg/mL (0,3%)","solução oftálmica",147],["hipromelose","5 mg/mL (0,5%)","solução oftálmica",147],["hortelã (Mentha x piperita L.)","60 a 440 mg de mentol e 28 a 256 mg de mentona (dose diária)","cápsula",147],["ibuprofeno","200 mg","comprimido",148],["ibuprofeno","300 mg","comprimido",148],["ibuprofeno","600 mg","cápsula",148],["ibuprofeno","600 mg","comprimido",148],["ibuprofeno","50 mg/mL","suspensão oral",148],["imiquimode","50 mg/g","creme",148],["insulina humana NPH","100 UI/mL","suspensão injetável",148],["insulina humana regular","100 UI/mL","solução injetável",148],["isoflavona-de-soja (Glycine max (L.) Merr.)","50 a 120 mg de isoflavonas (dose diária)","cápsula",148],["isoflavona-de-soja (Glycine max (L.) Merr.)","50 a 120 mg de isoflavonas (dose diária)","comprimido",148],["itraconazol","10 mg/mL","solução oral",148],["itraconazol","100 mg","cápsula",148],["ivermectina","6 mg","comprimido",148],["lactato de biperideno","5 mg/mL","solução injetável",148],["lactulose","667 mg/mL","xarope",148],["levodopa + benserazida","100 mg + 25 mg","cápsula",148],["levodopa + benserazida","100 mg + 25 mg","comprimido",148],["levodopa + benserazida","200 mg + 50 mg","comprimido",148],["levodopa + carbidopa","200 mg + 50 mg","comprimido",148],["levodopa + carbidopa","250 mg + 25 mg","comprimido",148],["levonorgestrel","0,75 mg","comprimido",149],["levonorgestrel","1,5 mg","comprimido",149],["levotiroxina sódica","12,5 mcg","comprimido",149],["levotiroxina sódica","25 mcg","comprimido",149],["levotiroxina sódica","37,5 mcg","comprimido",149],["levotiroxina sódica","50 mcg","comprimido",149],["levotiroxina sódica","100 mcg","comprimido",149],["loratadina","1 mg/mL","xarope",149],["loratadina","10 mg","comprimido",149],["losartana potássica","50 mg","comprimido",149],["maleato de dexclorfeniramina","2 mg","comprimido",149],["maleato de dexclorfeniramina","0,4 mg/mL","solução oral",149],["maleato de dexclorfeniramina","0,4 mg/mL","xarope",149],["maleato de enalapril","5 mg","comprimido",149],["maleato de enalapril","10 mg","comprimido",149],["maleato de enalapril","20 mg","comprimido",149],["maleato de timolol","2,5 mg/mL (0,25%)","solução oftálmica",149],["maleato de timolol","5 mg/mL (0,5%)","solução oftálmica",149],["medicamentos homeopáticos","Conforme Farmacopeia Homeopática Brasileira vigente","Conforme Farmacopeia Homeopática Brasileira vigente",149],["mesilato de doxazosina","2 mg","comprimido",149],["mesilato de doxazosina","4 mg","comprimido",149],["metilsulfato de pralidoxima","200 mg","solução injetável",150],["metildopa","250 mg","comprimido",150],["metronidazol","100 mg/g (10%)","gel vaginal",150],["metronidazol","250 mg","comprimido",150],["metronidazol","400 mg","comprimido",150],["midazolam","2 mg/mL","solução oral",150],["misoprostol","25 mcg","comprimido vaginal",150],["misoprostol","200 mcg","comprimido vaginal",150],["mononitrato de isossorbida","20 mg","comprimido",150],["mononitrato de isossorbida","40 mg","comprimido",150],["nifedipino","10 mg","cápsula",150],["nifedipino","10 mg","comprimido",150],["nistatina","100.000 UI/mL","suspensão oral",150],["nitrato de miconazol","2% (20 mg/g)","gel oral",150],["nitrato de miconazol","2% (20 mg/g)","loção",150],["nitrato de miconazol","2% (20 mg/g)","pó",150],["nitrato de miconazol","2% (20 mg/g)","creme vaginal",150],["nitrato de miconazol","2% (20 mg/g)","creme",150],["nitrofurantoína","100 mg","cápsula",150],["nitrofurantoína","5 mg/mL","suspensão oral",150],["noretisterona","0,35 mg","comprimido",150],["óleo mineral","-","óleo para uso oral",150],["omeprazol","10 mg","cápsula",151],["omeprazol","20 mg","cápsula",151],["palmitato de retinol","150.000 UI/mL","solução oral",151],["paracetamol","200 mg/mL","solução oral",151],["paracetamol","500 mg","comprimido",151],["pasta de óxido de zinco (FN)","250 mg/g (25%)","pasta",151],["permanganato de potássio (FN)","100 mg","comprimido para uso tópico",151],["permanganato de potássio (FN)","100 mg (FN)","pó",151],["permetrina","10 mg/g (1%) 10 mg/mL (1%)","loção",151],["permetrina","50 mg/g (5%) 50 mg/mL (5%)","loção",151],["peróxido de benzoíla (FN)","25 mg/g (2,5%)","gel",151],["peróxido de benzoíla (FN)","50 mg/g (5%)","gel",151],["plantago (Plantago ovata Forssk.)","3 a 30 g (dose diária)","pó para dispersão oral",151],["podofilina (FN)","100 mg/mL (10%) a 250 mg/mL (25%)","solução para uso tópico",151],["podofilotoxina","1,5 mg/g","creme",151],["prednisona","5 mg","comprimido",151],["prednisona","20 mg","comprimido",151],["propiltiouracila","100 mg","comprimido",151],["rifampicina","300 mg","cápsula",151],["sais para reidratação oral","cloreto de sódio, glicose anidra, cloreto de potássio, citrato de sódio diidratado","pó para solução oral",152],["salgueiro (Salix alba L.)","60 a 240 mg de salicina (dose diária)","comprimido",152],["salgueiro (Salix alba L.)","60 a 240 mg de salicina (dose diária)","elixir",152],["salgueiro (Salix alba L.)","60 a 240 mg de salicina (dose diária)","solução oral",152],["sinvastatina","10 mg","comprimido",152],["sinvastatina","20 mg","comprimido",152],["sinvastatina","40 mg","comprimido",152],["solução ringer + lactato","lactato de sódio 3 mg/mL + cloreto de sódio 6 mg/mL + cloreto de potássio 0,3 mg/mL + cloreto de cálcio 0,2 mg/mL","solução injetável",152],["succinato de metoprolol","25 mg","comprimido de liberação prolongada",152],["succinato de metoprolol","50 mg","comprimido de liberação prolongada",152],["succinato de metoprolol","100 mg","comprimido de liberação prolongada",152],["succinato sódico de hidrocortisona","100 mg","pó para solução injetável",152],["succinato sódico de hidrocortisona","500 mg","pó para solução injetável",152],["sulfadiazina de prata","10 mg/g (1%)","creme",152],["sulfametoxazol + trimetoprima","40 mg/mL + 8 mg/mL","suspensão oral",153],["sulfametoxazol + trimetoprima","80 mg/mL + 16 mg/mL","solução injetável",153],["sulfametoxazol + trimetoprima","400 mg + 80 mg","comprimido",153],["sulfato de atropina","0,25 mg/mL","solução injetável",153],["sulfato de magnésio","-","pó para solução oral",153],["sulfato de magnésio","10% (0,81 mEq/mL Mg++)","solução injetável",153],["sulfato de magnésio","50% (4,05 mEq/mL Mg++)","solução injetável",153],["sulfato de polimixina B + sulfato de neomicina + fluocinolona acetonida + cloridrato de lidocaína","10.000 UI/mL + 3,500 mg/mL + 0,250 mg/mL + 20 mg/mL","solução otológica",153],["sulfato de salbutamol","100 mcg/dose","suspensão aerossol",153],["sulfato de salbutamol","5 mg/mL","solução para inalação",153],["sulfato de salbutamol","0,5 mg/mL","solução injetável",153],["sulfato de zinco","200 mcg/mL","solução injetável",153],["sulfato de zinco","10 mg","comprimido mastigável",153],["sulfato de zinco","equivalente a 4 mg/mL de zinco elementar","xarope",153],["sulfato ferroso","equivalente a 5 mg/mL de ferro elementar","xarope",153],["sulfato ferroso","equivalente a 25 mg/mL de ferro elementar","solução oral",153],["sulfato ferroso","equivalente a 40 mg de ferro elementar","comprimido",153],["tartarato de metoprolol","100 mg","comprimido",154],["teclozana","500 mg","comprimido",154],["teclozana","10 mg/mL","suspensão oral",154],["tiamazol","5 mg","comprimido",154],["tiamazol","10 mg","comprimido",154],["unha-de-gato (Uncaria tomentosa (Willd. ex Roem. & Schult.))","0,9 mg de alcaloides oxindólicos pentaclíclicos","cápsula",154],["unha-de-gato (Uncaria tomentosa (Willd. ex Roem. & Schult.))","0,9 mg de alcaloides oxindólicos pentaclíclicos","comprimido",154],["unha-de-gato (Uncaria tomentosa (Willd. ex Roem. & Schult.))","0,9 mg de alcaloides oxindólicos pentaclíclicos","gel",154],["valproato de sódio","250 mg","cápsula",154],["valproato de sódio","250 mg","comprimido",154],["valproato de sódio","50 mg/ml","solução oral",154],["valproato de sódio","50 mg/mL","xarope",154],["valproato de sódio","500 mg","comprimido",154],["varfarina sódica","1 mg","comprimido",154],["varfarina sódica","5 mg","comprimido",154]],"rx":[{"name":"Amoxicilina 500mg","scopes":["Antibióticos"],"status":"listed","match":["amoxicilina"]},{"name":"Amoxicilina + clavulanato 875/125mg","scopes":["Antibióticos","ITU"],"status":"different","match":["amoxicilina + clavulanato de potássio"]},{"name":"Azitromicina 500mg","scopes":["Antibióticos"],"status":"listed","match":["azitromicina"]},{"name":"Cefalexina 500mg","scopes":["Antibióticos","ITU","Infecção de pele"],"status":"listed","match":["cefalexina"]},{"name":"Cefuroxima 500mg","scopes":["Antibióticos"],"status":"missing","match":[]},{"name":"Ciprofloxacino 500mg","scopes":["Antibióticos","Gastroenterite aguda","ITU","Infecção de pele"],"status":"listed","match":["ciprofloxacino"]},{"name":"Clindamicina 300mg","scopes":["Antibióticos","Infecção de pele"],"status":"listed","match":["cloridrato de clindamicina"]},{"name":"Doxiciclina 100mg","scopes":["Antibióticos"],"status":"missing","match":[]},{"name":"Levofloxacino 750mg","scopes":["Antibióticos","ITU"],"status":"missing","match":[]},{"name":"Metronidazol 400mg","scopes":["Antibióticos"],"status":"listed","match":["metronidazol"]},{"name":"Nitrofurantoína 100mg","scopes":["Antibióticos","ITU"],"status":"listed","match":["nitrofurantoína"]},{"name":"Sulfametoxazol + trimetoprima 800/160mg","scopes":["Antibióticos","ITU"],"status":"different","match":["sulfametoxazol + trimetoprima"]},{"name":"Escopolamina + dipirona","scopes":["Cólica renal","Gastroenterite aguda","ITU","Receita livre","Ajuste por alergia"],"status":"missing","match":[]},{"name":"Diclofenaco sodico 50mg","scopes":["Cólica renal","Infecção de pele","Hemorroida / Fissura anal","Dor Aguda","Receita livre"],"status":"missing","match":[]},{"name":"Paracetamol + codeína 500/30mg","scopes":["Cólica renal","Herpes zoster","Dor Aguda","Receita livre"],"status":"missing","match":[]},{"name":"Tansulosina 0,4mg","scopes":["Cólica renal"],"status":"missing","match":[]},{"name":"Simeticona 75mg/ml","scopes":["Constipação intestinal","Receita livre"],"status":"missing","match":[]},{"name":"Lactulose 667mg/ml","scopes":["Constipação intestinal"],"status":"listed","match":["lactulose"]},{"name":"Óleo mineral","scopes":["Constipação intestinal","Hemorroida / Fissura anal"],"status":"review","match":["óleo mineral"]},{"name":"Bisacodil 5mg","scopes":["Constipação intestinal"],"status":"missing","match":[]},{"name":"Dipirona 500mg","scopes":["Dengue","ITU","IVAS / Resfriado comum","Infecção de pele","Herpes zoster","Insuficiência venosa","Dor Aguda","Receita livre","Ajuste por alergia"],"status":"listed","match":["dipirona"]},{"name":"Dimenidrinato","scopes":["Dengue","Gastroenterite aguda","Gastrite / Refluxo / Dispepsia","Receita livre"],"status":"missing","match":[]},{"name":"Soro de reidratação","scopes":["Dengue"],"status":"review","match":["sais para reidratação oral"]},{"name":"Saccharomyces boulardii 200mg","scopes":["Gastroenterite aguda"],"status":"missing","match":[]},{"name":"Colchicina 0,5mg","scopes":["Gota aguda"],"status":"missing","match":[]},{"name":"Prednisona 20mg","scopes":["Gota aguda","IVAS / Resfriado comum","Infecção de pele","Receita livre"],"status":"listed","match":["prednisona"]},{"name":"Fosfomicina 3g","scopes":["ITU"],"status":"missing","match":[]},{"name":"Loratadina 10mg","scopes":["IVAS / Resfriado comum","Receita livre"],"status":"listed","match":["loratadina"]},{"name":"Acetilcisteína 40mg/ml","scopes":["IVAS / Resfriado comum"],"status":"missing","match":[]},{"name":"Carmelose sódica (lágrima artificial)","scopes":["Conjuntivite"],"status":"missing","match":[]},{"name":"Tobramicina colírio 0,3%","scopes":["Conjuntivite"],"status":"missing","match":[]},{"name":"Ciprofloxacino colírio 0,3%","scopes":["Conjuntivite"],"status":"different","match":["ciprofloxacino"]},{"name":"Valaciclovir 1g","scopes":["Herpes zoster"],"status":"missing","match":[]},{"name":"Gabapentina 300mg","scopes":["Herpes zoster"],"status":"missing","match":[]},{"name":"Aciclovir creme","scopes":["Herpes zoster"],"status":"review","match":["aciclovir"]},{"name":"Aciclovir 200mg","scopes":["Herpes zoster"],"status":"listed","match":["aciclovir"]},{"name":"Betaistina 16mg","scopes":["Labirintite / Vertigem"],"status":"missing","match":[]},{"name":"Dimenidrinato + piridoxina","scopes":["Labirintite / Vertigem"],"status":"missing","match":[]},{"name":"Diosmina + hesperidina 450/50mg","scopes":["Hemorroida / Fissura anal"],"status":"missing","match":[]},{"name":"Lidocaína + corticoide (pomada retal)","scopes":["Hemorroida / Fissura anal"],"status":"missing","match":[]},{"name":"Epitelizante oftálmico (retinol + aminoácidos)","scopes":["Ceratite fotoelétrica (solda)"],"status":"missing","match":[]},{"name":"Carmelose sódica","scopes":["Ceratite fotoelétrica (solda)"],"status":"missing","match":[]},{"name":"Cetorolaco trometamol 5mg/ml (colírio)","scopes":["Ceratite fotoelétrica (solda)"],"status":"missing","match":[]},{"name":"Omeprazol 20mg","scopes":["Gastrite / Refluxo / Dispepsia","Receita livre"],"status":"review","match":["omeprazol"]},{"name":"Hidróxido de alumínio","scopes":["Gastrite / Refluxo / Dispepsia"],"status":"review","match":["hidróxido de alumínio"]},{"name":"Domperidona 10mg","scopes":["Gastrite / Refluxo / Dispepsia"],"status":"missing","match":[]},{"name":"Ivermectina 6mg","scopes":["Escabiose / Sarna humana"],"status":"listed","match":["ivermectina"]},{"name":"Hidroxizine 25mg","scopes":["Escabiose / Sarna humana"],"status":"missing","match":[]},{"name":"Permetrina 5%","scopes":["Escabiose / Sarna humana"],"status":"review","match":["permetrina"]},{"name":"Metoclopramida 10mg","scopes":["Enxaqueca","Receita livre"],"status":"listed","match":["cloridrato de metoclopramida"]},{"name":"Naproxeno 550mg","scopes":["Enxaqueca"],"status":"missing","match":[]},{"name":"Mesilato de diidroergotamina 1mg + dipirona 350mg + cafeína 100mg","scopes":["Enxaqueca"],"status":"missing","match":[]},{"name":"Sumatriptana 25mg","scopes":["Enxaqueca"],"status":"missing","match":[]},{"name":"Paracetamol 500mg","scopes":["Enxaqueca","Insuficiência venosa","Receita livre","Ajuste por alergia"],"status":"listed","match":["paracetamol"]},{"name":"Diosmina 450mg + Hesperidina 50mg","scopes":["Insuficiência venosa"],"status":"missing","match":[]},{"name":"Hidratante corporal","scopes":["Insuficiência venosa"],"status":"other","match":[]},{"name":"Meia elástica compressiva 20-30 mmHg","scopes":["Insuficiência venosa"],"status":"other","match":[]},{"name":"Ciclobenzaprina 5mg","scopes":["Dor Aguda"],"status":"missing","match":[]},{"name":"Tramadol 50mg","scopes":["Dor Aguda","Receita livre"],"status":"missing","match":[]},{"name":"Ondansetrona 4mg","scopes":["Dor Aguda","Receita livre"],"status":"listed","match":["cloridrato de ondansetrona"]},{"name":"Cetoprofeno 100mg","scopes":["Receita livre"],"status":"missing","match":[]},{"name":"Ibuprofeno 400mg","scopes":["Receita livre"],"status":"different","match":["ibuprofeno"]},{"name":"Acetilcisteína xarope 40mg/ml","scopes":["Receita livre"],"status":"missing","match":[]},{"name":"Ambroxol xarope","scopes":["Receita livre"],"status":"missing","match":[]},{"name":"Dexclorfeniramina 2mg","scopes":["Receita livre"],"status":"listed","match":["maleato de dexclorfeniramina"]},{"name":"Koide D xarope","scopes":["Receita livre"],"status":"missing","match":[]},{"name":"Escopolamina + paracetamol","scopes":["Ajuste por alergia"],"status":"missing","match":[]}],"muc":[{"name":"Losartana","status":"reference","match":["losartana potássica"]},{"name":"Enalapril","status":"reference","match":["maleato de enalapril"]},{"name":"Captopril","status":"reference","match":["captopril"]},{"name":"Anlodipino","status":"reference","match":["besilato de anlodipino"]},{"name":"Hidroclorotiazida","status":"reference","match":["hidroclorotiazida"]},{"name":"Clortalidona","status":"missing","match":[]},{"name":"Furosemida","status":"reference","match":["furosemida"]},{"name":"Espironolactona","status":"reference","match":["espironolactona"]},{"name":"Atenolol","status":"reference","match":["atenolol"]},{"name":"Carvedilol","status":"reference","match":["carvedilol"]},{"name":"Metoprolol","status":"reference","match":["tartarato de metoprolol","succinato de metoprolol"]},{"name":"Propranolol","status":"reference","match":["cloridrato de propranolol"]},{"name":"Metformina","status":"reference","match":["cloridrato de metformina"]},{"name":"Gliclazida","status":"reference","match":["gliclazida"]},{"name":"Glibenclamida","status":"reference","match":["glibenclamida"]},{"name":"Dapagliflozina","status":"missing","match":[]},{"name":"Empagliflozina","status":"missing","match":[]},{"name":"Insulina NPH","status":"reference","match":["insulina humana NPH"]},{"name":"Insulina regular","status":"reference","match":["insulina humana regular"]},{"name":"Insulina glargina","status":"missing","match":[]},{"name":"Sinvastatina","status":"reference","match":["sinvastatina"]},{"name":"Atorvastatina","status":"missing","match":[]},{"name":"Rosuvastatina","status":"missing","match":[]},{"name":"AAS","status":"reference","match":["ácido acetilsalicílico"]},{"name":"Clopidogrel","status":"missing","match":[]},{"name":"Rivaroxabana","status":"missing","match":[]},{"name":"Apixabana","status":"missing","match":[]},{"name":"Varfarina","status":"reference","match":["varfarina sódica"]},{"name":"Levotiroxina","status":"reference","match":["levotiroxina sódica"]},{"name":"Omeprazol","status":"reference","match":["omeprazol"]},{"name":"Pantoprazol","status":"missing","match":[]},{"name":"Sertralina","status":"missing","match":[]},{"name":"Fluoxetina","status":"reference","match":["cloridrato de fluoxetina"]},{"name":"Escitalopram","status":"missing","match":[]},{"name":"Amitriptilina","status":"reference","match":["cloridrato de amitriptilina"]},{"name":"Clonazepam","status":"reference","match":["clonazepam"]},{"name":"Diazepam","status":"reference","match":["diazepam"]},{"name":"Carbamazepina","status":"reference","match":["carbamazepina"]},{"name":"Ácido valproico","status":"reference","match":["ácido valproico"]},{"name":"Fenobarbital","status":"reference","match":["fenobarbital"]},{"name":"Levetiracetam","status":"missing","match":[]},{"name":"Salbutamol","status":"reference","match":["sulfato de salbutamol"]},{"name":"Budesonida","status":"reference","match":["budesonida"]},{"name":"Formoterol","status":"missing","match":[]},{"name":"Tiotrópio","status":"missing","match":[]},{"name":"Alopurinol","status":"reference","match":["alopurinol"]}]}</script>
+<script id="recipe-data" type="application/json">[{"id":"antibioticos","title":"Antibióticos","prescription":"Selecione um antibiótico.","options":[{"label":"Amoxicilina","value":"Uso oral:\nAmoxicilina 500mg ---- 21 cps\nTomar 1 cp de 8/8h por 7 dias."},{"label":"Amoxicilina + clavulanato","value":"Uso oral:\nAmoxicilina + clavulanato 875/125mg ---- 20 cps\nTomar 1 cp de 12/12h por 10 dias."},{"label":"Azitromicina","value":"Uso oral:\nAzitromicina 500mg ---- 5 cps\nTomar 1 cp ao dia por 5 dias."},{"label":"Cefalexina","value":"Uso oral:\nCefalexina 500mg ---- 28 cps\nTomar 1 cp de 6/6h por 7 dias."},{"label":"Cefuroxima","value":"Uso oral:\nCefuroxima 500mg ---- 14 cps\nTomar 1 cp de 12/12h por 7 dias."},{"label":"Ciprofloxacino","value":"Uso oral:\nCiprofloxacino 500mg ---- 10 cps\nTomar 1 cp de 12/12h por 5 dias."},{"label":"Clindamicina","value":"Uso oral:\nClindamicina 300mg ---- 30 cps\nTomar 1 cp de 8/8h por 10 dias."},{"label":"Doxiciclina","value":"Uso oral:\nDoxiciclina 100mg ---- 14 cps\nTomar 1 cp de 12/12h por 7 dias."},{"label":"Levofloxacino","value":"Uso oral:\nLevofloxacino 750mg ---- 7 cps\nTomar 1 cp ao dia por 7 dias."},{"label":"Metronidazol","value":"Uso oral:\nMetronidazol 400mg ---- 21 cps\nTomar 1 cp de 8/8h por 7 dias."},{"label":"Nitrofurantoína","value":"Uso oral:\nNitrofurantoína 100mg ---- 28 cps\nTomar 1 cp de 6/6h por 7 dias."},{"label":"Sulfametoxazol + trimetoprima","value":"Uso oral:\nSulfametoxazol + trimetoprima 800/160mg ---- 10 cps\nTomar 1 cp de 12/12h por 5 dias."}]},{"id":"receita-livre","title":"Receita livre","prescription":"Uso oral:\n\n","options":[{"label":"Cetoprofeno","value":"Cetoprofeno 100mg ---- 6 cps\nTomar 1 cp de 12/12h por até 3 dias."},{"label":"Diclofenaco sodico","value":"Diclofenaco sodico 50mg ---- 9 cps\nTomar 1 cp de 8/8h por até 3 dias."},{"label":"Dipirona","value":"Dipirona 500mg ---- 20 cps\nTomar 1 cp de 6/6h se dor ou febre."},{"label":"Ibuprofeno","value":"Ibuprofeno 400mg ---- 9 cps\nTomar 1 cp de 8/8h por até 3 dias."},{"label":"Paracetamol","value":"Paracetamol 500mg ---- 20 cps\nTomar 1 cp de 6/6h se dor ou febre."},{"label":"Paracetamol + codeina","value":"Paracetamol + codeína 500/30mg ---- 10 cps\nTomar 1 cp de 8/8h se dor forte, ou se dor não melhorar com outras medicações."},{"label":"Tramadol","value":"Tramadol 50mg ---- 10 cps\nTomar 1 cp de 6/6h se dor forte."},{"label":"Dimenidrinato","value":"Dimenidrinato ---- 10 cps\nTomar 1 cp de 8/8h se náuseas/vômitos."},{"label":"Escopolamina + dipirona","value":"Escopolamina + dipirona ---- 20 cps\nTomar 1 cp de 8/8h se cólica."},{"label":"Metoclopramida","value":"Metoclopramida 10mg ---- 10 cps\nTomar 1 cp de 8/8h se náuseas/vômitos."},{"label":"Omeprazol","value":"Omeprazol 20mg ---- 14 cps\nTomar 1 cp em jejum."},{"label":"Ondansetrona","value":"Ondansetrona 4mg ---- 10 cps\nTomar 1 cp de 8/8h se náuseas/vômitos."},{"label":"Simeticona","value":"Simeticona 75mg/ml ---- 1 frasco\nTomar 15 gotas de 8/8h."},{"label":"Acetilcisteina","value":"Acetilcisteína xarope 40mg/ml ---- 1 frasco\nTomar 15 ml à noite por 5 dias."},{"label":"Ambroxol","value":"Ambroxol xarope ---- 1 frasco\nTomar 5 ml de 8/8h por 5 dias."},{"label":"Dexclorfeniramina","value":"Dexclorfeniramina 2mg ---- 20 cps\nTomar 1 cp de 8/8h."},{"label":"Koide D","value":"Koide D xarope ---- 1 frasco\nTomar 5 ml de 8/8h por 5 dias."},{"label":"Loratadina","value":"Loratadina 10mg ---- 5 cps\nTomar 1 cp ao dia por 5 dias."},{"label":"Prednisona","value":"Prednisona 20mg ---- 10 cps\nTomar 1 cp de 12/12h por 5 dias."},{"label":"Amoxicilina","value":"Uso oral:\nAmoxicilina 500mg ---- 21 cps\nTomar 1 cp de 8/8h por 7 dias."},{"label":"Amoxicilina + clavulanato","value":"Uso oral:\nAmoxicilina + clavulanato 875/125mg ---- 20 cps\nTomar 1 cp de 12/12h por 10 dias."},{"label":"Azitromicina","value":"Uso oral:\nAzitromicina 500mg ---- 5 cps\nTomar 1 cp ao dia por 5 dias."},{"label":"Cefalexina","value":"Uso oral:\nCefalexina 500mg ---- 28 cps\nTomar 1 cp de 6/6h por 7 dias."},{"label":"Cefuroxima","value":"Uso oral:\nCefuroxima 500mg ---- 14 cps\nTomar 1 cp de 12/12h por 7 dias."},{"label":"Ciprofloxacino","value":"Uso oral:\nCiprofloxacino 500mg ---- 10 cps\nTomar 1 cp de 12/12h por 5 dias."},{"label":"Clindamicina","value":"Uso oral:\nClindamicina 300mg ---- 30 cps\nTomar 1 cp de 8/8h por 10 dias."},{"label":"Doxiciclina","value":"Uso oral:\nDoxiciclina 100mg ---- 14 cps\nTomar 1 cp de 12/12h por 7 dias."},{"label":"Levofloxacino","value":"Uso oral:\nLevofloxacino 750mg ---- 7 cps\nTomar 1 cp ao dia por 7 dias."},{"label":"Metronidazol","value":"Uso oral:\nMetronidazol 400mg ---- 21 cps\nTomar 1 cp de 8/8h por 7 dias."},{"label":"Nitrofurantoína","value":"Uso oral:\nNitrofurantoína 100mg ---- 28 cps\nTomar 1 cp de 6/6h por 7 dias."},{"label":"Sulfametoxazol + trimetoprima","value":"Uso oral:\nSulfametoxazol + trimetoprima 800/160mg ---- 10 cps\nTomar 1 cp de 12/12h por 5 dias."}]},{"id":"colica-renal","title":"Cólica renal","prescription":"Uso oral:\nEscopolamina + dipirona ---- 20 cps\nTomar 1 cp de 8/8h se dor.\n\nDiclofenaco sodico 50mg ---- 6 cps\nTomar 1 cp de 12/12h por até 3 dias.\n\nParacetamol + codeína 500/30mg ---- 10 cps\nTomar 1 cp de 8/8h se dor forte, ou se dor não melhorar com outras medicações.\n\nTansulosina 0,4mg ---- 10 cps\nTomar 1 cp à noite por 10 dias."},{"id":"constipacao","title":"Constipação intestinal","prescription":"Uso oral:\nSimeticona 75mg/ml ---- 1 frasco\nTomar 15 gotas de 8/8h se gases.\n\nLactulose 667mg/ml ---- 1 frasco\nTomar 10 ml após almoço se constipação.\n\nÓleo mineral ---- 1 frasco\nTomar 15 ml de 12/12h.","addOns":[{"stateKey":"useBisacodil","addLabel":"+ bisacodil","removeLabel":"Remover bisacodil","text":"\n\nBisacodil 5mg ---- 10 cps\nTomar 1 cp à noite se necessário."}]},{"id":"dengue","title":"Dengue","prescription":"Uso oral:\nDipirona 500mg ---- 20 cps\nTomar 1 cp de 6/6h se dor ou febre.\n\nDimenidrinato ---- 10 cps\nTomar 1 cp de 8/8h se náuseas/vômitos.\n\nSoro de reidratação ---- 2 envelopes\nUsar ao longo do dia."},{"id":"gastroenterite","title":"Gastroenterite aguda","prescription":"Uso oral:\nEscopolamina + dipirona ---- 20 cps\nTomar 1 cp de 8/8h se cólica.\n\nSaccharomyces boulardii 200mg ---- 10 cps\nTomar 1 cp de 12/12h por 5 dias.\n\nDimenidrinato ---- 10 cps\nTomar 1 cp de 8/8h se náuseas/vômitos.","addOns":[{"stateKey":"useGastroCipro","addLabel":"+ ciprofloxacino","removeLabel":"Remover ciprofloxacino","text":"\n\nCiprofloxacino 500mg ---- 10 cps\nTomar 1 cp de 12/12h por 5 dias."}]},{"id":"gota-aguda","title":"Gota aguda","prescription":"Uso oral:\nColchicina 0,5mg ---- 10 cps\nTomar 1 cp de 12/12h por 5 dias.\n\nPrednisona 20mg ---- 10 cps\nTomar 1 cp de 12/12h por 5 dias."},{"id":"itu","title":"ITU","prescription":"Selecione uma opção.","options":[{"label":"Cistite - Nitrofurantoína","value":"Uso oral:\nNitrofurantoína 100mg ---- 28 cps\nTomar 1 cp de 6/6h por 7 dias.\n\nEscopolamina + dipirona ---- 20 cps\nTomar 1 cp de 8/8h se dor."},{"label":"Cistite - Fosfomicina","value":"Uso oral:\nFosfomicina 3g ---- 1 envelope\nTomar dose única.\n\nEscopolamina + dipirona ---- 20 cps\nTomar 1 cp de 8/8h se dor."},{"label":"Alternativa - SMX-TMP","value":"Uso oral:\nSulfametoxazol + trimetoprima 800/160mg ---- 10 cps\nTomar 1 cp de 12/12h por 5 dias."},{"label":"Alternativa - Cefalexina","value":"Uso oral:\nCefalexina 500mg ---- 28 cps\nTomar 1 cp de 6/6h por 7 dias."},{"label":"Pielonefrite - Ciprofloxacino","value":"Uso oral:\nCiprofloxacino 500mg ---- 14 cps\nTomar 1 cp de 12/12h por 7 dias.\n\nDipirona 500mg ---- 20 cps\nTomar 1 cp de 6/6h se dor ou febre."},{"label":"Pielonefrite - Levofloxacino","value":"Uso oral:\nLevofloxacino 750mg ---- 5 cps\nTomar 1 cp ao dia por 5 dias.\n\nDipirona 500mg ---- 20 cps\nTomar 1 cp de 6/6h se dor ou febre."},{"label":"Gestante - Cefalexina","value":"Uso oral:\nCefalexina 500mg ---- 28 cps\nTomar 1 cp de 6/6h por 7 dias."},{"label":"Gestante - Amoxicilina + Clavulanato","value":"Uso oral:\nAmoxicilina + clavulanato 875/125mg ---- 14 cps\nTomar 1 cp de 12/12h por 7 dias."}]},{"id":"ivas","title":"IVAS / Resfriado comum","prescription":"Uso oral:\nDipirona 500mg ---- 20 cps\nTomar 1 cp de 6/6h se dor ou febre.\n\nLoratadina 10mg ---- 5 cps\nTomar 1 cp ao dia por 5 dias.\n\nPrednisona 20mg ---- 5 cps\nTomar 1 cp cedo por 5 dias.\n\nAcetilcisteína 40mg/ml ---- 1 frasco\nTomar 15 ml à noite por 5 dias."},{"id":"infeccao-pele","title":"Infecção de pele","prescription":"Selecione uma opção.","options":[{"label":"Cefalexina","value":"Uso oral:\nCefalexina 500mg ---- 28 cps\nTomar 1 comprimido de 6/6h por 7 dias.\n\nDiclofenaco sodico 50mg ---- 12 cps\nTomar 1 comprimido de 8/8h por 4 dias.\n\nDipirona 500mg ---- 20 cps\nTomar 1 cp de 6/6h se febre ou dor."},{"label":"Clindamicina + Ciprofloxacino","value":"Uso oral:\nClindamicina 300mg ---- 60 cps\nTomar 2 comprimidos de 8/8h por 10 dias.\n\nCiprofloxacino 500mg ---- 14 cps\nTomar 1 comprimido de 12/12h por 7 dias.\n\nPrednisona 20mg ---- 10 cps\nTomar 1 cp de 12/12h por 5 dias."}]},{"id":"conjuntivite","title":"Conjuntivite","prescription":"Selecione uma opção.","options":[{"label":"Simples","value":"Uso tópico:\nCarmelose sódica (lágrima artificial) ---- 1 frasco\nAplicar 2 gotas em ambos os olhos de 6/6h.\n\nTobramicina colírio 0,3% ---- 1 frasco\nAplicar 1 gota no olho acometido de 6/6h por 7 dias.\n\nHigiene ocular com soro fisiológico 0,9%"},{"label":"Lente de contato / risco maior","value":"Uso tópico:\nCarmelose sódica (lágrima artificial) ---- 1 frasco\nAplicar 2 gotas em ambos os olhos de 6/6h.\n\nCiprofloxacino colírio 0,3% ---- 1 frasco\nAplicar 1 gota no olho acometido de 6/6h por 7 dias.\n\nSuspender uso de lentes de contato até resolução completa dos sintomas."}]},{"id":"herpes-zoster","title":"Herpes zoster","prescription":"Selecione uma opção.","options":[{"label":"Valaciclovir (1ª linha)","value":"Uso oral:\nValaciclovir 1g ---- 21 cps\nTomar 1 cp de 8/8h por 7 dias.\n\nDipirona 500mg ---- 20 cps\nTomar 1 cp de 6/6h se dor.\n\nParacetamol + codeína 500/30mg ---- 10 cps\nTomar 1 cp de 8/8h se dor forte, ou se dor não melhorar com outras medicações.\n\nGabapentina 300mg ---- 30 cps\nTomar 1 cp à noite, podendo aumentar conforme dor.\n\nUso tópico:\nAciclovir creme ---- 1 tubo\nAplicar nas lesões de 5x/dia."},{"label":"Aciclovir (SUS)","value":"Uso oral:\nAciclovir 200mg ---- 140 cps\nTomar 4 cps de 4/4h (5x/dia, pulando madrugada) por 7 dias.\n\nDipirona 500mg ---- 20 cps\nTomar 1 cp de 6/6h se dor.\n\nParacetamol + codeína 500/30mg ---- 10 cps\nTomar 1 cp de 8/8h se dor forte, ou se dor não melhorar com outras medicações.\n\nGabapentina 300mg ---- 30 cps\nTomar 1 cp à noite, podendo aumentar conforme dor.\n\nUso tópico:\nAciclovir creme ---- 1 tubo\nAplicar nas lesões de 5x/dia."}]},{"id":"labirintite","title":"Labirintite / Vertigem","prescription":"Uso oral:\nBetaistina 16mg ---- 20 cps\nTomar 1 cp de 12/12h se tontura rotatória.\n\nDimenidrinato + piridoxina ---- 10 cps\nTomar 1 cp de 8/8h se náuseas/vômitos."},{"id":"hemorroida-fissura","title":"Hemorroida / Fissura anal","prescription":"Uso oral:\nDiclofenaco sodico 50mg ---- 15 cps\nTomar 1 comprimido de 8/8h por até 5 dias se dor.\n\nDiosmina + hesperidina 450/50mg ---- 30 cps\nTomar 1 cp de 6/6h por 4 dias, seguido de 8/8h por 3 dias; após, 1 cp/dia.\n\nÓleo mineral ---- 1 frasco\nTomar 15 ml (uma colher de sopa) de 12/12h.\n\nUso local:\nLidocaína + corticoide (pomada retal) ---- 1 tubo\nAplicar em região anal afetada 3x/dia até melhora; após, manter 1x/dia."},{"id":"ceratite-fotoeletrica","title":"Ceratite fotoelétrica (solda)","prescription":"Uso tópico:\nEpitelizante oftálmico (retinol + aminoácidos) ---- 1 bisnaga\nAplicar 1 cm da pomada dentro da pálpebra inferior, 2x ao dia.\n\nCarmelose sódica ---- 1 frasco\nAplicar 2 gotas no olho afetado 6x ao dia.\n\nCetorolaco trometamol 5mg/ml (colírio) ---- 1 frasco\nAplicar 1 gota no olho afetado de 8/8h por 7 dias."},{"id":"gastrite","title":"Gastrite / Refluxo / Dispepsia","prescription":"Uso oral:\nOmeprazol 20mg ---- 30 cps\nTomar 1 cp em jejum.\n\nHidróxido de alumínio ---- 1 frasco\nTomar 5 ml após refeições.\n\nDimenidrinato ---- 10 cps\nTomar 1 cp de 8/8h se náuseas/vômitos.\n\nDomperidona 10mg ---- 30 cps\nTomar 1 cp antes das refeições."},{"id":"escabiose","title":"Escabiose / Sarna humana","prescription":"Uso oral:\nIvermectina 6mg ---- 2 cps\nTomar 2 cps dose única e repetir em 15 dias.\n\nHidroxizine 25mg ---- 15 cps\nTomar 1 cp de 8/8h por 5 dias.\n\nUso tópico:\nPermetrina 5% ---- 1 frasco\nAplicar à noite por 3 dias consecutivos."},{"id":"enxaqueca","title":"Enxaqueca","prescription":"Uso oral:\nMetoclopramida 10mg ---- 10 cps\nTomar 1 cp de 8/8h se náuseas/vômitos.\n\nNaproxeno 550mg ---- 5 cps\nTomar 1 cp ao dia por até 5 dias.\n\nMesilato de diidroergotamina 1mg + dipirona 350mg + cafeína 100mg ---- 12 cps\nTomar 1 cp no início da crise, podendo repetir de 8/8h se necessário.\n\nSumatriptana 25mg ---- 4 cps\nTomar 1 cp de 8/8h se dor forte."},{"id":"insuficiencia-venosa","title":"Insuficiência venosa","prescription":"Selecione uma opção.","options":[{"label":"Diosmina + Hesperidina","value":"Uso oral:\nDiosmina 450mg + Hesperidina 50mg ---- 60 cps\nTomar 1 cp de 12/12h por 30 dias.\n\nDipirona 500mg ---- 20 cps\nTomar 1 cp de 6/6h se dor.\n\nUso tópico:\nHidratante corporal ---- 1 frasco\nAplicar em membros inferiores 2x ao dia, evitando áreas com feridas abertas."},{"label":"Meia elástica","value":"Uso externo:\nMeia elástica compressiva 20-30 mmHg ---- 1 par\nUsar durante o dia, se não houver contraindicação médica, retirando para dormir.\nEvitar uso se houver suspeita de doença arterial periférica importante ou sinais de má perfusão: pé frio/pálido, pulsos muito diminuídos, dor intensa em repouso, ferida isquêmica/necrose, feridas extensas, infecção importante ou dor intensa ao uso.\n\nUso tópico:\nHidratante corporal ---- 1 frasco\nAplicar em membros inferiores 2x ao dia, evitando áreas com feridas abertas."}]},{"id":"lombalgia","title":"Dor Aguda","prescription":"Selecione uma opção.","options":[{"label":"AINE + Dipirona + Ciclobenzaprina","value":"Uso oral:\nDiclofenaco sodico 50mg ---- 15 cps\nTomar 1 cp de 8/8h por 5 dias.\n\nDipirona 500mg ---- 20 cps\nTomar 1 cp de 6/6h se dor.\n\nCiclobenzaprina 5mg ---- 10 cps\nTomar 1 cp à noite."},{"label":"Paracetamol + Codeína","value":"Uso oral:\nParacetamol + codeína 500/30mg ---- 10 cps\nTomar 1 cp de 8/8h se dor forte, ou se dor não melhorar com outras medicações.\n\nDipirona 500mg ---- 20 cps\nTomar 1 cp de 6/6h se dor.\n\nCiclobenzaprina 5mg ---- 10 cps\nTomar 1 cp à noite."},{"label":"Tramal + Antiemético","value":"Uso oral:\nTramadol 50mg ---- 10 cps\nTomar 1 cp de 8/8h se dor intensa.\n\nOndansetrona 4mg ---- 10 cps\nTomar 1 cp de 8/8h se náuseas/vômitos."}]}]</script>
+<script>
+const data = JSON.parse(document.getElementById('reference-data').textContent);
+const source = 'https://bvsms.saude.gov.br/bvs/publicacoes/relacao_nacional_medicamentos_2024_2ed.pdf';
+const get = id => document.getElementById(id);
+const normalize = text => text.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().trim();
+const ordered = (a,b) => a.localeCompare(b,'pt-BR');
+const element = (tag,text,klass) => {
+  const el = document.createElement(tag);
+  if (text) el.textContent = text;
+  if (klass) el.className = klass;
+  return el;
+};
+const labels = {listed:'Apresentação localizada',different:'Apresentação diferente',review:'Conferir apresentação',missing:'Revisão do protocolo',alternative:'Alternativa por indicação',other:'Outro item',reference:'Princípio ativo localizado'};
+const modes = [['rx','Conferência das medicações'],['muc','MUC'],['catalog','Catálogo Cbaf']];
+const references = {
+  guaco: 'https://www.gov.br/saude/pt-br/composicao/sectics/plantas-medicinais-e-fitoterapicos',
+  colicaRenal: 'https://saude.curitiba.pr.gov.br/images/DUE/C%C3%93LICA%20RENAL.pdf#page=1',
+  dengue: 'https://sisaps.saude.gov.br/sistemas/esusaps/docs/manual/PEC/PEC_16_suporte_decisaoclinica_dengue/',
+  dor: 'https://linhasdecuidado.saude.gov.br/portal/dor-lombar/unidade-de-atencao-primaria/planejamento-assistencial/index.php/',
+  constipacao: 'https://itu.sp.gov.br/wp-content/uploads/2023/12/Protocolo-Proctologia.pdf#page=20',
+  ocular: 'https://bvsms.saude.gov.br/sindrome-do-olho-seco/',
+  zoster: 'https://www.gov.br/saude/pt-br/assuntos/saude-de-a-z/h/herpes/tratamento',
+  cistite: 'https://www.gov.br/anvisa/pt-br/assuntos/servicosdesaude/ebook_AntimicrobianosnaPraticaClnica_GuiaparaAPS.pdf#page=26',
+  escabiose: 'https://goias.gov.br/saude/wp-content/uploads/sites/34/vigilancia-em-saude/notas-tecnicas/2025/Nota_Tecnica_Escabiose.pdf#page=1',
+  enxaqueca: 'https://www.gov.br/saude/pt-br/composicao/sectics/daf/uso-racional-de-medicamentos/publicacoes/uso_racional_medicamentos_temas_selecionados.pdf/%40%40download/file#page=59',
+  diarreia: 'https://www.gov.br/saude/pt-br/assuntos/saude-de-a-z/d/dda/'
+};
+const expectorante = {
+  drug:'guaco (Mikania glomerata Spreng.)', form:'xarope', reference:'guaco',
+  note:'Opção expectorante para tosse produtiva, quando indicada. A faixa de cumarina na RENAME descreve a dose diária de referência do fitoterápico. Confira a concentração do produto antes de definir a posologia.'
+};
+const aine = {
+  drug:'ibuprofeno', form:'comprimido', reference:'dor',
+  note:'Opção de AINE oral para dor musculoesquelética aguda, quando indicada. Avaliar contraindicações a AINEs, incluindo suspeita de dengue.'
+};
+const lubrificante = {
+  drug:'hipromelose', form:'solução oftálmica', reference:'ocular',
+  note:'Opção para lubrificação ocular. A indicação se limita à lubrificação.'
+};
+const criseEnxaqueca = {
+  drug:'ibuprofeno', form:'comprimido', reference:'enxaqueca',
+  note:'Opção para crise de enxaqueca quando um AINE for apropriado. Reavaliar a intensidade da crise e contraindicações antes de escolher o tratamento.'
+};
+const alternatives = {
+  'Acetilcisteína 40mg/ml': [expectorante],
+  'Acetilcisteína xarope 40mg/ml': [expectorante],
+  'Ambroxol xarope': [expectorante],
+  'Diclofenaco sodico 50mg': [
+    {...aine, scopes:['Dor Aguda','Receita livre']},
+    {
+      drug:'ibuprofeno', strength:'600 mg', form:'comprimido', reference:'colicaRenal',
+      scopes:['Cólica renal'],
+      note:'Opção de AINE oral prevista no fluxo de cólica renal de Curitiba. Avalie função renal, contraindicações e sinais de infecção ou complicação antes de selecionar.'
+    }
+  ],
+  'Cetoprofeno 100mg': [aine],
+  'Dimenidrinato': [{
+    drug:'cloridrato de metoclopramida', form:'comprimido', reference:'dengue', scopes:['Dengue'],
+    note:'Opção para náuseas ou vômitos conforme a linha de cuidado do e-SUS APS. Vômitos persistentes exigem reavaliação.'
+  }],
+  'Bisacodil 5mg': [{
+    drug:'lactulose', form:'xarope', reference:'constipacao',
+    note:'Opção de laxante osmótico para constipação. A receita atual já inclui lactulose. Reveja o esquema antes de adicionar outro item.'
+  }],
+  'Carmelose sódica (lágrima artificial)': [lubrificante],
+  'Carmelose sódica': [lubrificante],
+  'Valaciclovir 1g': [{
+    drug:'aciclovir', form:'comprimido', reference:'zoster',
+    note:'Opção oral para herpes-zóster quando indicada. Defina o esquema próprio do aciclovir conforme o perfil clínico e a função renal. Confira se o protocolo já contém aciclovir.'
+  }],
+  'Fosfomicina 3g': [{
+    drug:'nitrofurantoína', strength:'100 mg', form:'cápsula', reference:'cistite',
+    note:'Opção para cistite não complicada, quando indicada. A presença de febre ou dor lombar exige avaliação de possível infecção alta.'
+  }],
+  'Hidroxizine 25mg': [{
+    drug:'maleato de dexclorfeniramina', form:'comprimido', reference:'escabiose',
+    note:'Opção para alívio do prurido na escabiose. O tratamento antiparasitário é avaliado à parte.'
+  }],
+  'Naproxeno 550mg': [criseEnxaqueca],
+  'Mesilato de diidroergotamina 1mg + dipirona 350mg + cafeína 100mg': [criseEnxaqueca],
+  'Sumatriptana 25mg': [criseEnxaqueca],
+  'Saccharomyces boulardii 200mg': [{
+    drug:'sais para reidratação oral', form:'pó para solução oral', reference:'diarreia', support:true,
+    note:'Rever o plano de hidratação conforme o grau de desidratação. Esta é uma medida de suporte com finalidade diferente da do probiótico.'
+  }]
+};
+const reviewNotes = [
+  [/Cefuroxima|Doxiciclina|Levofloxacino|Tobramicina|Ciprofloxacino colírio/, 'Escolher o antimicrobiano pelo foco, via, gravidade e protocolo. Este item precisa de revisão por indicação.'],
+  [/Escopolamina|Paracetamol \+ codeína|Tramadol|Gabapentina|Colchicina/, 'Rever a finalidade do item no protocolo e a necessidade de manter a mesma estratégia terapêutica.'],
+  [/Ceratite|Epitelizante|Cetorolaco/, 'Rever a conduta ocular e a necessidade de avaliação oftalmológica.'],
+  [/Diosmina|Tansulosina|Lidocaína +/, 'Rever a indicação e o plano terapêutico antes de definir outra opção.']
+];
+const fields = ['dose','frequency','duration'].map(get);
+let sus = false;
+let tab = 'rx';
+const catalog = Map.groupBy(data.catalog, row => row[0]);
+for (const name of [...new Set(data.rx.flatMap(row => row.scopes))].sort(ordered)) {
+  const option = element('option',name);
+  option.value = name;
+  get('protocol').append(option);
+}
+function startDraft(row) {
+  const [name,strength,form] = row;
+  get('selected').textContent = [name,strength === '-' ? '' : strength,form].filter(Boolean).join(' · ');
+  fields.forEach(field => { field.value = ''; field.disabled = false; });
+}
+function presentationCell(entries, allowDraft) {
+  const cell = element('td');
+  if (!entries.length) {
+    cell.append(element('span','—'));
+    return cell;
+  }
+  const details = element('details');
+  details.append(element('summary',entries.length === 1 ? '1 apresentação' : entries.length + ' apresentações'));
+  const list = element('ul');
+  for (const row of entries) {
+    const [name,strength,form,page] = row;
+    const item = element('li','', 'presentation');
+    item.append(element('span',[name,strength === '-' ? '' : strength,form].filter(Boolean).join(' · ')));
+    const link = element('a','p. ' + page);
+    link.href = source + '#page=' + (page + 1);
+    item.append(' ',link);
+    if (allowDraft) {
+      const button = element('button','Selecionar');
+      button.type = 'button';
+      button.onclick = () => startDraft(row);
+      item.append(button);
+    }
+    list.append(item);
+  }
+  details.append(list);
+  cell.append(details);
+  return cell;
+}
+function resolveRx(row, protocol) {
+  const candidates = (alternatives[row.name] || []).filter(candidate =>
+    !protocol || !candidate.scopes || candidate.scopes.includes(protocol)
+  );
+  if (!candidates.length) return row;
+  return {...row, status:'alternative', candidates};
+}
+function alternativeCell(row) {
+  const cell = element('td');
+  if (!row.candidates) {
+    const presentations = presentationCell(row.match.flatMap(name => catalog.get(name) || []), row.status === 'listed');
+    if (row.status === 'different' && /colírio/.test(row.name)) {
+      cell.append(element('div','O Anexo I lista apenas a forma oral para este princípio ativo. Rever a opção oftálmica no protocolo.','detail'));
+      cell.append(...presentations.childNodes);
+      return cell;
+    }
+    if (row.status === 'missing') {
+      const note = reviewNotes.find(([pattern]) => pattern.test(row.name));
+      cell.append(element('div', note ? note[1] : 'Rever a indicação antes de definir a alternativa.', 'detail'));
+      return cell;
+    }
+    return presentations;
+  }
+  for (const candidate of row.candidates) {
+    const entries = (catalog.get(candidate.drug) || []).filter(([, strength, form]) =>
+      form === candidate.form && (!candidate.strength || candidate.strength === strength)
+    );
+    cell.append(element('div', candidate.support ? 'Conduta de suporte · ' + candidate.drug : candidate.drug, 'name'));
+    if (candidate.scopes) cell.append(element('div',candidate.scopes.join(' · '),'detail'));
+    cell.append(element('p',candidate.note,'detail'));
+    const link = element('a','Referência clínica');
+    link.href = references[candidate.reference];
+    cell.append(link);
+    const presentations = presentationCell(entries,!candidate.support);
+    cell.append(...presentations.childNodes);
+  }
+  return cell;
+}
+const recipes = JSON.parse(get('recipe-data').textContent);
+const inventory = new Map(data.rx.map(row => [row.name,row]));
+const variants = get('variant');
+const recipeMenu = get('recipe');
+const addOns = get('recipe-addons');
+const choice = (value,label) => {
+  const option = element('option', label);
+  option.value = value;
+  return option;
+};
+recipeMenu.append(...recipes.map(recipe => choice(recipe.id,recipe.title)));
+recipeMenu.value = 'ivas';
+
+function formatPresentation([name,strength,form]) {
+  return [name,strength === '-' ? '' : strength,form].filter(Boolean).join(' · ');
+}
+
+const presentationChanges = {
+  'Amoxicilina + clavulanato 875/125mg': ['500 mg + 125 mg','comprimido'],
+  'Sulfametoxazol + trimetoprima 800/160mg': ['400 mg + 80 mg','comprimido'],
+  'Ibuprofeno 400mg': ['600 mg','comprimido'],
+  'Aciclovir creme': ['50 mg/g (5%)','creme'],
+  'Hidróxido de alumínio': ['60 mg/mL','suspensão oral'],
+  'Permetrina 5%': ['50 mg/g (5%) 50 mg/mL (5%)','loção'],
+  'Omeprazol 20mg': ['20 mg','cápsula'],
+  'Óleo mineral': ['-','óleo para uso oral'],
+  'Soro de reidratação': [null,'pó para solução oral']
+};
+
+function recipeInSus(text, protocol) {
+  const review = [];
+  const seen = new Set();
+  const existing = new Set([...text.matchAll(/^(.+?) ----/gm)].flatMap(([,name]) => {
+    const row = inventory.get(name);
+    return row?.status === 'listed' ? row.match : [];
+  }));
+  const segments = text.trim().split(/(?=^Uso [^:\n]+:[ \t]*$)/m);
+  const output = segments.map(segment => {
+    const lines = segment.trim().split('\n');
+    const heading = /^Uso [^:]+:/.test(lines[0]) ? lines.shift() : '';
+    const blocks = lines.join('\n').trim().split(/\n\s*\n/);
+    const items = [];
+    for (const block of blocks) {
+      const match = /^(.+?) ----/.exec(block);
+      if (!match) {
+        if (block) items.push(block);
+        continue;
+      }
+      const name = match[1];
+      const row = inventory.get(name);
+      if (row && ['listed','other'].includes(row.status)) {
+        items.push(block);
+        continue;
+      }
+      const plan = row && resolveRx(row,protocol).candidates?.[0];
+      const presentation = presentationChanges[name];
+      const drug = plan?.drug || (presentation && row?.match[0]);
+      if (!drug) {
+        review.push({text:name + ' · Rever este item no protocolo.'});
+        continue;
+      }
+      const [strength,form] = plan ? [plan.strength,plan.form] : presentation;
+      const entries = (catalog.get(drug) || []).filter(item =>
+        item[2] === form && (!strength || item[1] === strength)
+      );
+      if (!entries.length) {
+        review.push({text:name + ' · Conferir apresentação.'});
+        continue;
+      }
+      const key = JSON.stringify(entries);
+      if (!seen.has(key) && !(plan && existing.has(drug))) {
+        seen.add(key);
+        const presentationText = entries.length === 1
+          ? formatPresentation(entries[0])
+          : [drug,form,entries.map(item => item[1]).join(' / ')].join(' · ');
+        items.push((plan?.support ? 'Suporte · ' : '') + presentationText + '\n' +
+          (plan?.support ? 'Definir plano de hidratação.' : 'Dose: ___ | Frequência: ___ | Duração: ___'));
+      }
+      review.push({
+        text:name + ' → ' + drug + (plan ? '. ' + plan.note : ' · Confirmar posologia para esta apresentação.'),
+        href:plan ? references[plan.reference] : source + '#page=' + (entries[0][3] + 1)
+      });
+    }
+    return items.length ? [heading,items.join('\n\n')].filter(Boolean).join('\n') : '';
+  }).filter(Boolean).join('\n\n');
+  return {text:output,review};
+}
+
+function renderRecipe() {
+  const recipe = recipes.find(item => item.id === recipeMenu.value);
+  const variant = recipe.options?.[Number(variants.value)];
+  const extras = [...addOns.querySelectorAll('input:checked')].map(input => recipe.addOns[Number(input.value)].text);
+  const original = [variant?.value ?? recipe.prescription,...extras].join('').trim();
+  const preview = sus ? recipeInSus(original,recipe.title) : {text:original,review:[]};
+  get('recipe-title').textContent = recipe.title + (sus ? ' · SUS' : '');
+  get('recipe-body').textContent = preview.text || (sus ? 'Receita pendente de revisão clínica.' : 'Receita em branco.');
+  get('recipe-review').hidden = !preview.review.length;
+  get('review-title').textContent = 'Alterações e itens para revisar (' + preview.review.length + ')';
+  get('review-items').replaceChildren(...preview.review.map(item => {
+    const li = element('li',item.text);
+    if (item.href) {
+      const link = element('a','Fonte');
+      link.href = item.href;
+      li.append(' ',link);
+    }
+    return li;
+  }));
+}
+function selectRecipe() {
+  const recipe = recipes.find(item => item.id === recipeMenu.value);
+  get('variant-label').hidden = !recipe.options?.length;
+  variants.replaceChildren(...(recipe.options || []).map((item,index) => choice(index,item.label)));
+  addOns.replaceChildren(...(recipe.addOns || []).map((item,index) => {
+    const label = element('label','','addon');
+    const input = element('input');
+    input.type = 'checkbox';
+    input.value = index;
+    input.onchange = renderRecipe;
+    label.append(input,item.addLabel);
+    return label;
+  }));
+  renderRecipe();
+}
+recipeMenu.onchange = selectRecipe;
+variants.onchange = renderRecipe;
+selectRecipe();
+
+function render() {
+  renderRecipe();
+  get('sus').setAttribute('aria-pressed', String(sus));
+  get('title').textContent = sus ? 'Medicações · SUS' : 'Medicações do Plantão';
+  get('description').textContent = sus
+    ? 'O corpo da receita usa as apresentações da RENAME e as alternativas revisadas por indicação.'
+    : 'Ative SUS na barra superior para abrir a versão baseada na RENAME.';
+  if (sus && tab === 'muc') get('description').textContent = 'A MUC registra o tratamento em uso. As apresentações da RENAME aparecem para consulta.';
+  get('draft').hidden = !sus;
+  get('draft').parentElement.classList.toggle('sus-active',sus);
+  get('protocol-label').hidden = tab !== 'rx';
+  get('status-label').hidden = !sus || tab !== 'rx';
+  get('tabs').replaceChildren(...modes.filter(([id]) => sus || id !== 'catalog').map(([id,label]) => {
+    const button = element('button',label);
+    button.type = 'button';
+    button.setAttribute('aria-pressed',String(tab === id));
+    button.onclick = () => { tab = id; render(); };
+    return button;
+  }));
+  const columns = [tab === 'catalog' ? 'Princípio ativo' : 'Item no GPlantão'];
+  if (sus && tab !== 'catalog') columns.push('Comparação com o Anexo I');
+  if (sus) columns.push(tab === 'rx' ? 'Opção SUS e apresentação' : 'Apresentações na RENAME');
+  const header = element('tr');
+  for (const name of columns) header.append(element('th',name));
+  get('head').replaceChildren(header);
+  const term = normalize(get('search').value);
+  const sourceRows = tab === 'catalog'
+    ? [...catalog.keys()].map(name => ({name,match:[name]}))
+    : sus && tab === 'rx' ? data.rx.map(row => resolveRx(row,get('protocol').value)) : data[tab];
+  const rows = sourceRows.filter(row => {
+    if (tab === 'rx' && get('protocol').value && !row.scopes.includes(get('protocol').value)) return false;
+    if (sus && tab === 'rx' && get('status').value && row.status !== get('status').value) return false;
+    return [row.name,...(sus ? row.match : []),...(row.candidates || []).map(item => item.drug)].some(name => normalize(name).includes(term));
+  }).sort((a,b) => ordered(a.name,b.name));
+  get('count').textContent = rows.length + (rows.length === 1 ? ' item' : ' itens');
+  const tableRows = rows.map(row => {
+    const tr = element('tr');
+    const name = element('td');
+    name.append(element('div',row.name,'name'));
+    if (row.scopes) name.append(element('div',row.scopes.join(' · '),'detail'));
+    tr.append(name);
+    if (sus && tab !== 'catalog') {
+      const status = element('td');
+      const statusLabel = tab === 'muc' && row.status === 'missing' ? 'Fora do Anexo I consultado' : labels[row.status];
+      status.append(element('span',statusLabel,'status ' + row.status));
+      tr.append(status);
+    }
+    if (sus) {
+      tr.append(tab === 'rx'
+        ? alternativeCell(row)
+        : presentationCell(row.match.flatMap(name => catalog.get(name) || []), tab === 'catalog'));
+    }
+    return tr;
+  });
+  if (!tableRows.length) {
+    const tr = element('tr');
+    const td = element('td','Nenhum item encontrado.','empty');
+    td.colSpan = columns.length;
+    tr.append(td);
+    tableRows.push(tr);
+  }
+  get('rows').replaceChildren(...tableRows);
+}
+get('sus').onclick = () => {
+  sus = !sus;
+  if (!sus && tab === 'catalog') tab = 'rx';
+  if (!sus) {
+    get('selected').textContent = 'Selecione uma apresentação.';
+    fields.forEach(field => { field.value = ''; field.disabled = true; });
+  }
+  render();
+};
+get('search').oninput = render;
+get('protocol').onchange = render;
+get('status').onchange = render;
+render();
+</script>
+</body>
+</html>
