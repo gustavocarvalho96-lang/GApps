@@ -27,15 +27,18 @@ body {
 .topbar, .selection { justify-content: space-between; }
 h1 { margin: 0 0 8px; font-size: clamp(2rem, 6vw, 2.75rem); }
 
-fieldset {
+fieldset, .dados-importados {
   min-width: 0;
   margin: 22px 0 0;
-  padding: 12px 20px 20px;
   border: 1px solid var(--line);
   border-radius: 14px;
   background: white;
 }
-legend { padding: 0 8px; color: var(--accent-strong); font-weight: 700; font-size: 1.14rem; }
+fieldset { padding: 12px 20px 20px; }
+legend, summary { color: var(--accent-strong); font-weight: 700; font-size: 1.14rem; }
+legend { padding: 0 8px; }
+.dados-importados summary { padding: 14px 20px; cursor: pointer; }
+.dados-importados .fields { padding: 0 20px 20px; }
 .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; }
 .wide { grid-column: 1 / -1; }
 #importacao input { display: block; margin-top: 8px; width: 100%; }
@@ -70,5 +73,7 @@ button.secondary { color: var(--accent-strong); }
 @media (max-width: 600px) {
   .atestado { padding: 22px 12px 36px; }
   fieldset { padding: 10px 12px 16px; }
+  .dados-importados summary { padding-inline: 12px; }
+  .dados-importados .fields { padding: 0 12px 16px; }
   .fields { grid-template-columns: minmax(0, 1fr); }
 }

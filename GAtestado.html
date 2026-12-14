@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Atestado · GApps</title>
   <link rel="stylesheet" href="Apps/Shared/ui.css">
-  <link rel="stylesheet" href="Apps/GAtestado/styles.css?v=2">
+  <link rel="stylesheet" href="Apps/GAtestado/styles.css?v=3">
   <script defer src="Apps/GAtestado/vendor/pdf-lib.min.js"></script>
   <script defer src="Apps/GAtestado/modelo.js"></script>
   <script defer src="Apps/GAtestado/cid10.js"></script>
   <script defer src="Apps/GAtestado/atestado-pdf.js?v=4"></script>
   <script defer src="Apps/GAtestado/ocr.js"></script>
-  <script defer src="Apps/GAtestado/app.js?v=5"></script>
+  <script defer src="Apps/GAtestado/app.js?v=6"></script>
 </head>
 <body>
   <main class="atestado">
@@ -28,8 +28,8 @@
         <p id="imagem-status" role="status" class="field-hint"></p>
       </fieldset>
 
-      <fieldset>
-        <legend>Paciente</legend>
+      <details id="dados-importados" class="dados-importados">
+        <summary>Dados do paciente e do atendimento</summary>
         <div class="fields">
           <label class="wide">Nome completo <input name="paciente" maxlength="120" required></label>
           <label>Cadastro <input name="cadastro" maxlength="25"></label>
@@ -47,18 +47,18 @@
           <label>Telefone <input type="tel" name="telefone" maxlength="24"></label>
           <label>CNS <input name="cns" maxlength="18" inputmode="numeric"></label>
           <label class="wide">Endereço <input name="endereco" maxlength="150"></label>
-        </div>
-      </fieldset>
-
-      <fieldset>
-        <legend>Atendimento e afastamento</legend>
-        <div class="fields">
           <label>Nº de atendimento <input name="atendimentoNumero" maxlength="24"></label>
           <label>Data e hora do atendimento <input id="atendimento-data" type="datetime-local" name="atendimentoData" required>
             <small>O afastamento começa nesta data e hora.</small>
           </label>
           <label>Tipo do atendimento <input name="atendimentoTipo" maxlength="38"></label>
           <label>Convênio <input name="convenio" maxlength="42"></label>
+        </div>
+      </details>
+
+      <fieldset>
+        <legend>Afastamento</legend>
+        <div class="fields">
           <label>Dias de afastamento <input type="number" name="dias" min="1" max="15" step="1" required></label>
         </div>
       </fieldset>
@@ -81,13 +81,6 @@
             <input type="checkbox" id="cid-autorizacao">
             O paciente autorizou a inclusão do CID
           </label>
-        </div>
-      </fieldset>
-
-      <fieldset>
-        <legend>Emissão</legend>
-        <div class="fields">
-          <label>Data e hora do documento <input type="datetime-local" name="emissao" required></label>
         </div>
       </fieldset>
 

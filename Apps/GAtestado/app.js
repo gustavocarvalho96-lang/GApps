@@ -111,8 +111,11 @@
 
   const nascimento = form.elements.nascimento;
   const atendimentoData = form.elements.atendimentoData;
-  const emissao = form.elements.emissao;
-  emissao.value = dataHoraSaoPaulo();
+  const dadosImportados = document.querySelector("#dados-importados");
+
+  dadosImportados.addEventListener("invalid", () => {
+    dadosImportados.open = true;
+  }, true);
 
   function atualizarIdade() {
     const atendimento = atendimentoData.value.split("T")[0];
@@ -125,7 +128,7 @@
 
   nascimento.addEventListener("input", atualizarIdade);
   atendimentoData.addEventListener("input", atualizarIdade);
-  for (const campo of [nascimento, atendimentoData, emissao]) {
+  for (const campo of [nascimento, atendimentoData]) {
     campo.min = campo.type === "date" ? "1900-01-01" : "1900-01-01T00:00";
     campo.max = campo.type === "date" ? "9999-12-31" : "9999-12-31T23:59";
   }
@@ -187,6 +190,7 @@
         atualizarIdade();
         faltantes.push(camposImportados.nascimento);
       }
+      if (faltantes.length) dadosImportados.open = true;
       imagemStatus.textContent = faltantes.length
         ? `Imagem importada. Confira os dados e complete os campos em branco (${faltantes.join(", ")}).`
         : "Imagem importada. Confira os dados antes de baixar o PDF.";
@@ -225,6 +229,7 @@
       form.elements.paciente.reportValidity();
       return;
     }
+    dados.emissao = dataHoraSaoPaulo();
     dados.idade = idade.value === "—" ? "" : idade.value;
     dados.cid = cid;
     gerar.disabled = true;
