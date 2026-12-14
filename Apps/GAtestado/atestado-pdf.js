@@ -82,7 +82,7 @@
     escrever("Dias de afastamento", dados.dias, 96, 458, 118, { tamanho: 11 });
     escrever("Dias de afastamento por extenso", diasPorExtenso[Number(dados.dias)], 128, 458, 193, { tamanho: 11 });
     escrever("Início do afastamento", dataBr(dados.atendimentoData), 355, 458, 452, { tamanho: 10 });
-    escreverLinhas("CID-10", dados.cid, 54, 432, 552, 4, 11, 12, negrito);
+    escreverLinhas("CID-10", dados.cid, 54, 432, 552, 4, 9.96, 12);
 
     escrever("Nome do médico e código interno", "GUSTAVO DE CARVALHO  COD: 1070", 302, 206.5, 537, { fonte: normal, centralizar: true });
     escrever("CRM", "240437", 369, 190, 470, { fonte: normal, centralizar: true });
