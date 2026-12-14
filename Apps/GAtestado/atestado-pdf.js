@@ -84,8 +84,8 @@
     escrever("Início do afastamento", dataBr(dados.atendimentoData), 355, 458, 452, { tamanho: 10 });
     escreverLinhas("CID-10", dados.cid, 54, 432, 552, 4, 11, 12, negrito);
 
-    escrever("Nome do médico e código interno", "Gustavo de Carvalho  COD: 1070", 302, 206.5, 537, { fonte: normal, centralizar: true });
-    escrever("CRM e UF", "CRM-SP 240437", 369, 190, 470, { fonte: normal, centralizar: true });
+    escrever("Nome do médico e código interno", "GUSTAVO DE CARVALHO  COD: 1070", 302, 206.5, 537, { fonte: normal, centralizar: true });
+    escrever("CRM", "240437", 369, 190, 470, { fonte: normal, centralizar: true });
     escrever("Data do documento", dataBr(dados.emissao), 453, 149, 548, { fonte: normal, centralizar: true });
 
     return pdf.save();
