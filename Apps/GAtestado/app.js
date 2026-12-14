@@ -26,7 +26,7 @@
 
   const catalogo = Object.entries(window.ATESTADO_CID10).map(([codigo, nome]) => {
     const codigoComPonto = codigo.length > 3 ? `${codigo.slice(0, 3)}.${codigo.slice(3)}` : codigo;
-    return { codigo: codigo.toLowerCase(), rotulo: `${codigoComPonto} - ${nome}`, nome: normalizar(nome) };
+    return { codigo: codigo.toLowerCase(), rotulo: `${codigoComPonto} - ${nome.toLocaleUpperCase("pt-BR")}`, nome: normalizar(nome) };
   });
 
   function pesquisarCid() {
