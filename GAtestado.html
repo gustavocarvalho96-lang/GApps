@@ -5,12 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Atestado · GApps</title>
   <link rel="stylesheet" href="Apps/Shared/ui.css">
-  <link rel="stylesheet" href="Apps/GAtestado/styles.css">
+  <link rel="stylesheet" href="Apps/GAtestado/styles.css?v=2">
   <script defer src="Apps/GAtestado/vendor/pdf-lib.min.js"></script>
   <script defer src="Apps/GAtestado/modelo.js"></script>
   <script defer src="Apps/GAtestado/cid10.js"></script>
   <script defer src="Apps/GAtestado/atestado-pdf.js?v=2"></script>
-  <script defer src="Apps/GAtestado/app.js?v=2"></script>
+  <script defer src="Apps/GAtestado/ocr.js"></script>
+  <script defer src="Apps/GAtestado/app.js?v=3"></script>
 </head>
 <body>
   <main class="atestado">
@@ -19,6 +20,14 @@
       <a class="home-link" href="Menu.html">Voltar ao GApps</a>
     </header>
     <form id="atestado-form" autocomplete="off" method="post">
+      <fieldset id="importacao">
+        <legend>Importar dados de uma imagem</legend>
+        <label for="imagem-atendimento">Imagem do atendimento</label>
+        <p id="imagem-ajuda" class="field-hint">Escolha o arquivo ou cole o print com Ctrl+V. Confira os campos preenchidos antes de gerar o PDF.</p>
+        <input id="imagem-atendimento" type="file" accept="image/*" aria-describedby="imagem-ajuda" disabled>
+        <p id="imagem-status" role="status" class="field-hint"></p>
+      </fieldset>
+
       <fieldset>
         <legend>Paciente</legend>
         <div class="fields">

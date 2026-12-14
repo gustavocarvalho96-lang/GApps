@@ -130,6 +130,88 @@
     campo.max = campo.type === "date" ? "9999-12-31" : "9999-12-31T23:59";
   }
 
+  const imagem = document.querySelector("#imagem-atendimento");
+  const imagemStatus = document.querySelector("#imagem-status");
+  const camposImportados = {
+    paciente: "nome do paciente",
+    cadastro: "cadastro",
+    cpf: "CPF",
+    nascimento: "data de nascimento",
+    sexo: "sexo",
+    telefone: "telefone",
+    cns: "CNS",
+    endereco: "endereço",
+    atendimentoNumero: "nº de atendimento",
+    atendimentoData: "data e hora do atendimento",
+    atendimentoTipo: "tipo de atendimento",
+    convenio: "convênio",
+  };
+
+  async function importarImagem(arquivo) {
+    if (!arquivo || imagem.disabled || gerar.disabled) return;
+    imagem.disabled = gerar.disabled = true;
+    imagemStatus.toggleAttribute("data-error", false);
+    imagemStatus.textContent = "Carregando o leitor local…";
+    try {
+      const campos = await window.lerAtendimentoAtestado(arquivo, (mensagem) => {
+        imagemStatus.textContent = mensagem;
+      });
+      if (!campos.paciente || Object.keys(campos).length < 2) {
+        throw new Error("Não consegui identificar o paciente no print. Envie uma imagem nítida do cabeçalho do atendimento.");
+      }
+
+      const mudouPacienteOuAtendimento = ["paciente", "cpf", "cns", "cadastro", "atendimentoNumero"].some((campo) => {
+        const comparar = (valor) => campo === "paciente"
+          ? normalizar(valor.trim().replace(/\s+/g, " ")) : valor.replace(/\D/g, "");
+        const atual = comparar(form.elements[campo].value);
+        const importado = comparar(campos[campo] || "");
+        return atual && importado && atual !== importado;
+      });
+      if (mudouPacienteOuAtendimento) {
+        for (const campo of ["dias", "afastamentoInicio", "motivo", "observacao"]) form.elements[campo].value = "";
+        definirCid("");
+        busca.value = "";
+        pesquisarCid();
+      }
+
+      const faltantes = [];
+      for (const [campo, rotulo] of Object.entries(camposImportados)) {
+        const controle = form.elements[campo];
+        const valor = campos[campo] || "";
+        controle.value = controle.maxLength > 0 && valor.length > controle.maxLength ? "" : valor;
+        if (!controle.value) faltantes.push(rotulo);
+      }
+      atualizarIdade();
+      if (nascimento.validity.customError) {
+        nascimento.value = "";
+        atualizarIdade();
+        faltantes.push(camposImportados.nascimento);
+      }
+      imagemStatus.textContent = faltantes.length
+        ? `Imagem importada. Confira os dados e complete os campos em branco (${faltantes.join(", ")}).`
+        : "Imagem importada. Confira os dados antes de baixar o PDF.";
+    } catch (erro) {
+      imagemStatus.toggleAttribute("data-error", true);
+      imagemStatus.textContent = erro instanceof Error ? erro.message : "Não foi possível ler a imagem.";
+    } finally {
+      imagem.value = "";
+      imagem.disabled = gerar.disabled = false;
+    }
+  }
+
+  if (window.lerAtendimentoAtestado) {
+    imagem.disabled = false;
+    imagem.addEventListener("change", () => void importarImagem(imagem.files[0]));
+    document.addEventListener("paste", (event) => {
+      const item = Array.from(event.clipboardData?.items || []).find((item) => item.type.startsWith("image/"));
+      if (!item) return;
+      const arquivo = item.getAsFile();
+      if (!arquivo) return;
+      event.preventDefault();
+      void importarImagem(arquivo);
+    });
+  }
+
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (gerar.disabled) return;
