@@ -125,7 +125,7 @@
 
   nascimento.addEventListener("input", atualizarIdade);
   atendimentoData.addEventListener("input", atualizarIdade);
-  for (const campo of [nascimento, atendimentoData, form.elements.afastamentoInicio, emissao]) {
+  for (const campo of [nascimento, atendimentoData, emissao]) {
     campo.min = campo.type === "date" ? "1900-01-01" : "1900-01-01T00:00";
     campo.max = campo.type === "date" ? "9999-12-31" : "9999-12-31T23:59";
   }
@@ -168,7 +168,7 @@
         return atual && importado && atual !== importado;
       });
       if (mudouPacienteOuAtendimento) {
-        for (const campo of ["dias", "afastamentoInicio", "motivo", "observacao"]) form.elements[campo].value = "";
+        for (const campo of ["dias", "motivo", "observacao"]) form.elements[campo].value = "";
         definirCid("");
         busca.value = "";
         pesquisarCid();

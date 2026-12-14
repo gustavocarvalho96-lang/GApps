@@ -80,7 +80,7 @@
 
     escrever("Nome do paciente", dados.paciente, 125, 474, 552, { tamanho: 11 });
     escrever("Dias de afastamento", `${dados.dias} (${diasPorExtenso[Number(dados.dias)]})`, 96, 458, 193, { tamanho: 11 });
-    escrever("Início do afastamento", dataBr(dados.afastamentoInicio || dados.atendimentoData), 355, 458, 452, { tamanho: 10 });
+    escrever("Início do afastamento", dataBr(dados.atendimentoData), 355, 458, 452, { tamanho: 10 });
     if (dados.motivo) {
       const motivoCurto = largura(dados.motivo, negrito, 10, "Motivo do afastamento") <= 34;
       escrever("Motivo do afastamento", dados.motivo, motivoCurto ? 520 : 33, motivoCurto ? 458 : 444, 552, { tamanho: 10 });

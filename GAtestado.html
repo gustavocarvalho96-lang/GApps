@@ -9,9 +9,9 @@
   <script defer src="Apps/GAtestado/vendor/pdf-lib.min.js"></script>
   <script defer src="Apps/GAtestado/modelo.js"></script>
   <script defer src="Apps/GAtestado/cid10.js"></script>
-  <script defer src="Apps/GAtestado/atestado-pdf.js?v=2"></script>
+  <script defer src="Apps/GAtestado/atestado-pdf.js?v=3"></script>
   <script defer src="Apps/GAtestado/ocr.js"></script>
-  <script defer src="Apps/GAtestado/app.js?v=3"></script>
+  <script defer src="Apps/GAtestado/app.js?v=4"></script>
 </head>
 <body>
   <main class="atestado">
@@ -54,13 +54,12 @@
         <legend>Atendimento e afastamento</legend>
         <div class="fields">
           <label>Nº de atendimento <input name="atendimentoNumero" maxlength="24"></label>
-          <label>Data e hora do atendimento <input id="atendimento-data" type="datetime-local" name="atendimentoData" required></label>
+          <label>Data e hora do atendimento <input id="atendimento-data" type="datetime-local" name="atendimentoData" required>
+            <small>O afastamento começa nesta data e hora.</small>
+          </label>
           <label>Tipo do atendimento <input name="atendimentoTipo" maxlength="38"></label>
           <label>Convênio <input name="convenio" maxlength="42"></label>
           <label>Dias de afastamento <input type="number" name="dias" min="1" max="15" step="1" required></label>
-          <label>Início do afastamento <input type="datetime-local" name="afastamentoInicio" aria-describedby="inicio-ajuda">
-            <small id="inicio-ajuda">Se ficar em branco, usa a data e a hora do atendimento.</small>
-          </label>
           <label class="wide">Motivo do afastamento <input name="motivo" maxlength="100"></label>
           <label class="wide">Observação <textarea name="observacao" rows="3" maxlength="550"></textarea></label>
         </div>
