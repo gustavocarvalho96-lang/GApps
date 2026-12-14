@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Atestado · GApps</title>
   <link rel="stylesheet" href="Apps/Shared/ui.css">
-  <link rel="stylesheet" href="Apps/GAtestado/styles.css?v=4">
+  <link rel="stylesheet" href="Apps/GAtestado/styles.css?v=5">
   <script defer src="Apps/GAtestado/vendor/pdf-lib.min.js"></script>
   <script defer src="Apps/GAtestado/modelo.js"></script>
   <script defer src="Apps/GAtestado/cid10.js"></script>
   <script defer src="Apps/GAtestado/atestado-pdf.js?v=6"></script>
   <script defer src="Apps/GAtestado/ocr.js"></script>
-  <script defer src="Apps/GAtestado/app.js?v=8"></script>
+  <script defer src="Apps/GAtestado/app.js?v=9"></script>
 </head>
 <body>
   <main class="atestado">
@@ -82,7 +82,9 @@
 
       <div class="actions">
         <button type="submit" id="gerar" disabled>Baixar PDF</button>
+        <button type="submit" id="imprimir" class="secondary" disabled>Imprimir</button>
         <p id="form-status" role="status"></p>
+        <a id="abrir-pdf" target="_blank" rel="noopener" hidden>Abrir PDF para imprimir</a>
       </div>
       <noscript>Ative o JavaScript para preencher e gerar o PDF no navegador.</noscript>
     </form>

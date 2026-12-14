@@ -1,6 +1,8 @@
 (() => {
   const form = document.querySelector("#atestado-form");
   const gerar = document.querySelector("#gerar");
+  const imprimir = document.querySelector("#imprimir");
+  const abrirPdf = document.querySelector("#abrir-pdf");
   const status = document.querySelector("#form-status");
   const idade = document.querySelector("#idade");
   const busca = document.querySelector("#cid-busca");
@@ -11,6 +13,7 @@
   const descricao = document.querySelector("#cid-descricao");
   const remover = document.querySelector("#cid-remover");
   let cid = "";
+  let quadroImpressao;
 
   if (!window.ATESTADO_MODELO || !window.ATESTADO_CID10 || !window.PDFLib || !window.gerarAtestadoPdf) {
     status.textContent = "Não foi possível carregar o modelo ou o catálogo. Recarregue a página.";
@@ -59,6 +62,7 @@
   }
 
   function definirCid(valor) {
+    if (valor !== cid) descartarImpressao();
     cid = valor;
     descricao.textContent = valor;
     selecionado.hidden = !valor;
@@ -148,7 +152,8 @@
 
   async function importarImagem(arquivo) {
     if (!arquivo || imagem.disabled || gerar.disabled) return;
-    imagem.disabled = gerar.disabled = true;
+    descartarImpressao();
+    imagem.disabled = gerar.disabled = imprimir.disabled = true;
     imagemStatus.toggleAttribute("data-error", false);
     imagemStatus.textContent = "Carregando o leitor local…";
     try {
@@ -195,7 +200,7 @@
       imagemStatus.textContent = erro instanceof Error ? erro.message : "Não foi possível ler a imagem.";
     } finally {
       imagem.value = "";
-      imagem.disabled = gerar.disabled = false;
+      imagem.disabled = gerar.disabled = imprimir.disabled = false;
     }
   }
 
@@ -212,6 +217,47 @@
     });
   }
 
+  function descartarImpressao() {
+    if (!abrirPdf.hasAttribute("href")) return;
+    quadroImpressao?.remove();
+    quadroImpressao = undefined;
+    URL.revokeObjectURL(abrirPdf.href);
+    abrirPdf.removeAttribute("href");
+    abrirPdf.hidden = true;
+  }
+
+  function imprimirPdf(url) {
+    abrirPdf.href = url;
+    abrirPdf.hidden = false;
+    if (navigator.pdfViewerEnabled === false) {
+      status.textContent = "Abra o PDF para imprimir pelo visualizador.";
+      return;
+    }
+
+    const quadro = document.createElement("iframe");
+    quadro.className = "quadro-impressao";
+    quadro.title = "Atestado para impressão";
+    quadro.tabIndex = -1;
+    quadro.setAttribute("aria-hidden", "true");
+    quadro.addEventListener("load", () => {
+      // O visualizador nativo ainda pode estar preparando o PDF após o carregamento.
+      setTimeout(() => {
+        if (!quadro.isConnected) return;
+        try {
+          quadro.contentWindow.focus();
+          quadro.contentWindow.print();
+        } catch {
+          status.textContent = "Abra o PDF para imprimir pelo visualizador.";
+        }
+      }, 1000);
+    }, { once: true });
+    quadro.src = url;
+    quadroImpressao = quadro;
+    document.body.append(quadro);
+    status.textContent = "PDF preparado para impressão.";
+  }
+
+  form.addEventListener("input", descartarImpressao);
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (gerar.disabled) return;
@@ -228,13 +274,19 @@
     dados.emissao = dataHoraSaoPaulo();
     dados.idade = idade.value === "—" ? "" : idade.value;
     dados.cid = cid;
-    gerar.disabled = true;
+    const paraImprimir = event.submitter === imprimir;
+    descartarImpressao();
+    gerar.disabled = imprimir.disabled = true;
     status.toggleAttribute("data-error", false);
     status.textContent = "Gerando PDF…";
 
     try {
       const bytes = await window.gerarAtestadoPdf(dados);
       const url = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
+      if (paraImprimir) {
+        imprimirPdf(url);
+        return;
+      }
       const link = document.createElement("a");
       link.href = url;
       link.download = "atestado.pdf";
@@ -247,9 +299,9 @@
       status.toggleAttribute("data-error", true);
       status.textContent = erro instanceof Error ? erro.message : "Não foi possível gerar o PDF.";
     } finally {
-      gerar.disabled = false;
+      gerar.disabled = imprimir.disabled = false;
     }
   });
 
-  gerar.disabled = false;
+  gerar.disabled = imprimir.disabled = false;
 })();
