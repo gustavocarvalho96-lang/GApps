@@ -10,8 +10,6 @@
   const selecionado = document.querySelector("#cid-selecionado");
   const descricao = document.querySelector("#cid-descricao");
   const remover = document.querySelector("#cid-remover");
-  const campoAutorizacao = document.querySelector("#cid-autorizacao-campo");
-  const autorizacao = document.querySelector("#cid-autorizacao");
   let cid = "";
 
   if (!window.ATESTADO_MODELO || !window.ATESTADO_CID10 || !window.PDFLib || !window.gerarAtestadoPdf) {
@@ -61,11 +59,9 @@
   }
 
   function definirCid(valor) {
-    if (valor !== cid) autorizacao.checked = false;
     cid = valor;
     descricao.textContent = valor;
-    selecionado.hidden = campoAutorizacao.hidden = !valor;
-    autorizacao.required = Boolean(valor);
+    selecionado.hidden = !valor;
   }
 
   busca.addEventListener("input", pesquisarCid);
