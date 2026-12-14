@@ -22,6 +22,8 @@
       --fluxo-strong: #6d28d9;
       --pendencias: #c27a14;
       --pendencias-strong: #9a5f10;
+      --atestado: #0e7490;
+      --atestado-strong: #155e75;
       --soft: #ecfdf5;
       --shadow: 0 18px 45px rgba(15, 34, 48, 0.09);
       font-family: Inter, "Segoe UI", Arial, sans-serif;
@@ -110,6 +112,7 @@
     .brand-dot:nth-child(2) { background: var(--transcritor); }
     .brand-dot:nth-child(3) { background: var(--fluxo); }
     .brand-dot:nth-child(4) { background: var(--pendencias); }
+    .brand-dot:nth-child(5) { background: var(--atestado); }
 
     .brand-dot:hover,
     .brand-dot:focus-visible {
@@ -163,6 +166,11 @@
     .card:nth-child(4) {
       --card-color: var(--pendencias);
       --card-color-strong: var(--pendencias-strong);
+    }
+
+    .card:nth-child(5) {
+      --card-color: var(--atestado);
+      --card-color-strong: var(--atestado-strong);
     }
 
     .support-link {
@@ -504,11 +512,12 @@
         <img class="brand-logo" src="Apps/Shared/logo-stethoscope-c.svg" alt="">
         <h1 class="brand-title">Apps</h1>
         <div class="brand-separator" aria-hidden="true"></div>
-        <div id="brandApps" class="brand-apps" aria-label="4 aplicativos">
+        <div id="brandApps" class="brand-apps" aria-label="5 aplicativos">
           <a class="brand-dot" href="GPlantao.html" title="Plantão" aria-label="Abrir Plantão"></a>
           <a class="brand-dot" href="GTranscritor.html" title="Transcritor" aria-label="Abrir Transcritor"></a>
           <a class="brand-dot" href="GFluxo.html" title="Fluxo" aria-label="Abrir Fluxo"></a>
           <a class="brand-dot" href="https://gpendencias-teste.gustavocarvalho96.workers.dev/" title="Pendências" aria-label="Abrir Pendências"></a>
+          <a class="brand-dot" href="GAtestado.html" title="Atestado" aria-label="Abrir Atestado"></a>
         </div>
       </div>
     </header>
@@ -539,6 +548,13 @@
         <div class="card-brand">
           <img class="card-logo" src="Apps/Shared/logo-stethoscope-c.svg" alt="" aria-hidden="true">
           <h2>Pendências</h2>
+        </div>
+      </a>
+
+      <a class="card" href="GAtestado.html">
+        <div class="card-brand">
+          <img class="card-logo" src="Apps/Shared/logo-stethoscope-c.svg" alt="" aria-hidden="true">
+          <h2>Atestado</h2>
         </div>
       </a>
 

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Atestado · GApps</title>
+  <link rel="stylesheet" href="Apps/Shared/ui.css">
+  <link rel="stylesheet" href="Apps/GAtestado/styles.css">
+  <script defer src="Apps/GAtestado/vendor/pdf-lib.min.js"></script>
+  <script defer src="Apps/GAtestado/modelo.js"></script>
+  <script defer src="Apps/GAtestado/cid10.js"></script>
+  <script defer src="Apps/GAtestado/atestado-pdf.js"></script>
+  <script defer src="Apps/GAtestado/app.js"></script>
+</head>
+<body>
+  <main class="atestado">
+    <header class="topbar">
+      <h1>Atestado</h1>
+      <a class="home-link" href="Menu.html">Voltar ao GApps</a>
+    </header>
+    <form id="atestado-form" autocomplete="off" method="post">
+      <fieldset>
+        <legend>Paciente</legend>
+        <div class="fields">
+          <label class="wide">Nome completo <input name="paciente" maxlength="120" required></label>
+          <label>Cadastro <input name="cadastro" maxlength="25"></label>
+          <label>CPF <input name="cpf" maxlength="14" inputmode="numeric"></label>
+          <label>Data de nascimento <input id="nascimento" type="date" name="nascimento"></label>
+          <label>Idade no atendimento <output id="idade" for="nascimento atendimento-data">—</output></label>
+          <label>Sexo
+            <select name="sexo">
+              <option value="">Selecionar</option>
+              <option>Feminino</option>
+              <option>Masculino</option>
+              <option>Não informado</option>
+            </select>
+          </label>
+          <label>Telefone <input type="tel" name="telefone" maxlength="24"></label>
+          <label>CNS <input name="cns" maxlength="18" inputmode="numeric"></label>
+          <label class="wide">Endereço <input name="endereco" maxlength="150"></label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Atendimento e afastamento</legend>
+        <div class="fields">
+          <label>Nº de atendimento <input name="atendimentoNumero" maxlength="24"></label>
+          <label>Data e hora do atendimento <input id="atendimento-data" type="datetime-local" name="atendimentoData" required></label>
+          <label>Tipo do atendimento <input name="atendimentoTipo" maxlength="38"></label>
+          <label>Convênio <input name="convenio" maxlength="42"></label>
+          <label>Dias de afastamento <input type="number" name="dias" min="1" max="15" step="1" required></label>
+          <label>Início do afastamento <input type="datetime-local" name="afastamentoInicio" aria-describedby="inicio-ajuda">
+            <small id="inicio-ajuda">Se ficar em branco, usa a data e a hora do atendimento.</small>
+          </label>
+          <label class="wide">Motivo do afastamento <input name="motivo" maxlength="100"></label>
+          <label class="wide">Observação <textarea name="observacao" rows="3" maxlength="550"></textarea></label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>CID-10 opcional</legend>
+        <div class="fields">
+          <label class="wide">Buscar por código ou descrição
+            <input type="search" id="cid-busca" placeholder="Ex.: G44.2 ou cefaleia" spellcheck="false" aria-describedby="cid-status">
+          </label>
+          <p id="cid-status" class="wide field-hint" aria-live="polite">Digite pelo menos dois caracteres para buscar.</p>
+          <label id="cid-resultados-campo" class="wide" hidden>Resultados da busca
+            <select id="cid-resultados" size="5"></select>
+          </label>
+          <div id="cid-selecionado" class="wide selection" hidden>
+            <strong id="cid-descricao"></strong>
+            <button type="button" id="cid-remover" class="secondary">Remover CID</button>
+          </div>
+          <label id="cid-autorizacao-campo" class="wide checkbox" hidden>
+            <input type="checkbox" id="cid-autorizacao">
+            O paciente autorizou a inclusão do CID
+          </label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Médico e emissão</legend>
+        <div class="fields">
+          <label class="wide">Nome do médico <input name="medico" maxlength="95" required></label>
+          <label>CRM e UF <input name="crm" maxlength="26" placeholder="Ex.: CRM-SP 123456" required></label>
+          <label>Código interno <input name="medicoCodigo" maxlength="20"></label>
+          <label>Data e hora do documento <input type="datetime-local" name="emissao" required></label>
+        </div>
+      </fieldset>
+
+      <div class="actions">
+        <button type="submit" id="gerar" disabled>Baixar PDF</button>
+        <p id="form-status" role="status"></p>
+      </div>
+      <noscript>Ative o JavaScript para preencher e gerar o PDF no navegador.</noscript>
+    </form>
+  </main>
+</body>
+</html>
