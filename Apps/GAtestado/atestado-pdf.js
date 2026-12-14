@@ -88,9 +88,8 @@
     escreverLinhas("CID-10", dados.cid, 54, 432, 552, 2, 11, 12, negrito);
     escreverLinhas("Observação", dados.observacao, 30, 368, 551, 6, 10, 12);
 
-    const medico = dados.medicoCodigo ? `${dados.medico}  COD: ${dados.medicoCodigo}` : dados.medico;
-    escrever("Nome do médico e código interno", medico, 302, 206.5, 537, { fonte: normal, centralizar: true });
-    escrever("CRM e UF", dados.crm, 369, 190, 470, { fonte: normal, centralizar: true });
+    escrever("Nome do médico e código interno", "Gustavo de Carvalho  COD: 1070", 302, 206.5, 537, { fonte: normal, centralizar: true });
+    escrever("CRM e UF", "CRM-SP 240437", 369, 190, 470, { fonte: normal, centralizar: true });
     escrever("Data do documento", dataBr(dados.emissao), 453, 149, 548, { fonte: normal, centralizar: true });
 
     return pdf.save();

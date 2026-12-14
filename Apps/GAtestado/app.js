@@ -138,12 +138,10 @@
     const dados = Object.fromEntries(Array.from(new FormData(form), ([campo, valor]) => [
       campo, valor.trim().normalize("NFC"),
     ]));
-    for (const campo of ["paciente", "medico", "crm"]) {
-      if (!dados[campo]) {
-        form.elements[campo].value = "";
-        form.elements[campo].reportValidity();
-        return;
-      }
+    if (!dados.paciente) {
+      form.elements.paciente.value = "";
+      form.elements.paciente.reportValidity();
+      return;
     }
     dados.idade = idade.value === "—" ? "" : idade.value;
     dados.cid = cid;

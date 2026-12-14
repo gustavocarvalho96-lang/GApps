@@ -9,8 +9,8 @@
   <script defer src="Apps/GAtestado/vendor/pdf-lib.min.js"></script>
   <script defer src="Apps/GAtestado/modelo.js"></script>
   <script defer src="Apps/GAtestado/cid10.js"></script>
-  <script defer src="Apps/GAtestado/atestado-pdf.js"></script>
-  <script defer src="Apps/GAtestado/app.js"></script>
+  <script defer src="Apps/GAtestado/atestado-pdf.js?v=2"></script>
+  <script defer src="Apps/GAtestado/app.js?v=2"></script>
 </head>
 <body>
   <main class="atestado">
@@ -79,11 +79,8 @@
       </fieldset>
 
       <fieldset>
-        <legend>Médico e emissão</legend>
+        <legend>Emissão</legend>
         <div class="fields">
-          <label class="wide">Nome do médico <input name="medico" maxlength="95" value="Gustavo de Carvalho" required></label>
-          <label>CRM e UF <input name="crm" maxlength="26" value="CRM-SP 240437" required></label>
-          <label>Código interno <input name="medicoCodigo" maxlength="20" value="1070"></label>
           <label>Data e hora do documento <input type="datetime-local" name="emissao" required></label>
         </div>
       </fieldset>
