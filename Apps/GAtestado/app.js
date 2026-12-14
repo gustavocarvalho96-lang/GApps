@@ -168,7 +168,7 @@
         return atual && importado && atual !== importado;
       });
       if (mudouPacienteOuAtendimento) {
-        for (const campo of ["dias", "motivo", "observacao"]) form.elements[campo].value = "";
+        form.elements.dias.value = "";
         definirCid("");
         busca.value = "";
         pesquisarCid();
